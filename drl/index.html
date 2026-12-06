@@ -2158,9 +2158,27 @@
           }
         }
         
+                function findGpaInput() {
+          return document.getElementById('gpaInput')
+            || document.getElementById('gpa-input')
+            || document.querySelector('input[placeholder="0.00"], input[max="10"]');
+        }
+        
+        function syncSharedGPA() {
+          const gpaInput = findGpaInput();
+          if (!gpaInput) return;
+        
+          const sharedGpa = localStorage.getItem('tdtu_shared_gpa');
+          if (sharedGpa && parseFloat(sharedGpa) > 0 && gpaInput.value !== sharedGpa) {
+            gpaInput.value = sharedGpa;
+            gpaInput.dispatchEvent(new Event('input', { bubbles: true }));
+            gpaInput.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        }
+        
         document.addEventListener('DOMContentLoaded', () => {
-          syncSharedGPA();
-          const gpaInput = document.getElementById('gpaInput');
+          setTimeout(syncSharedGPA, 150);
+          const gpaInput = findGpaInput();
           if (gpaInput) {
             gpaInput.addEventListener('input', () => {
               const val = parseFloat(gpaInput.value);
