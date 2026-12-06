@@ -64,11 +64,16 @@
             </div>
 
             <!-- Nút xóa tất cả dữ liệu về 0 -->
+            <!-- Nút chuyển trang & xóa tất cả dữ liệu về 0 -->
             <div class="flex items-center gap-2">
-                <button onclick="openClearModal()" class="bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-xs">
-                    <i class="fa-solid fa-trash-can"></i>
-                    <span>Xóa dữ liệu</span>
-                </button>
+              <a href="../" title="Quay về Lộ trình học tập & Tính GPA" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-route"></i>
+                    <span>Lộ trình CNTT</span>
+                  </a>
+            <button onclick="openClearModal()" class="bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2 shadow-sm">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Xóa dữ liệu</span>
+              </button>
             </div>
         </div>
     </header>
@@ -2140,6 +2145,37 @@
         // Khởi chạy ứng dụng khi tải trang
         window.addEventListener('DOMContentLoaded', () => {
             renderAll();
+        });
+        // Đồng bộ tự động điểm GPA giữa trang Lộ trình CNTT và trang ĐRL
+        function syncSharedGPA() {
+          const gpaInput = document.getElementById('gpaInput');
+          if (!gpaInput) return;
+        
+          const sharedGpa = localStorage.getItem('tdtu_shared_gpa');
+          if (sharedGpa && parseFloat(sharedGpa) > 0 && gpaInput.value !== sharedGpa) {
+            gpaInput.value = sharedGpa;
+            gpaInput.dispatchEvent(new Event('input'));
+          }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+          syncSharedGPA();
+          const gpaInput = document.getElementById('gpaInput');
+          if (gpaInput) {
+            gpaInput.addEventListener('input', () => {
+              const val = parseFloat(gpaInput.value);
+              if (!isNaN(val) && val >= 0 && val <= 10) {
+                localStorage.setItem('tdtu_shared_gpa', val.toFixed(2));
+              } else if (gpaInput.value === '') {
+                localStorage.removeItem('tdtu_shared_gpa');
+              }
+            });
+          }
+        });
+        
+        window.addEventListener('focus', syncSharedGPA);
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'tdtu_shared_gpa') syncSharedGPA();
         });
     </script>
 </body>
