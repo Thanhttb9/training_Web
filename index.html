@@ -980,6 +980,30 @@
         }
 
         window.onload = initApp;
+        (function syncRoadmapGpaToDrl() {
+          const pushGpa = () => {
+            // Quét các thẻ hiển thị GPA trên dashboard của trang Lộ trình CNTT
+            const candidates = document.querySelectorAll('[id*="gpa" i], [id*="GPA"], .gpa-value, header span, header div');
+            for (const el of candidates) {
+              const text = (el.textContent || '').trim();
+              // Khớp số thực từ 0.00 đến 10.00 (ví dụ: 8.65 hoặc 9.10)
+              if (/^(10(\.0{1,2})?|[0-9]\.[0-9]{1,2})$/.test(text)) {
+                const val = parseFloat(text);
+                if (!isNaN(val) && val > 0 && val <= 10) {
+                  localStorage.setItem('tdtu_shared_gpa', val.toFixed(2));
+                  break;
+                }
+              }
+            }
+          };
+        
+          window.addEventListener('DOMContentLoaded', () => {
+            pushGpa();
+            // Tự cập nhật lại mỗi khi bạn nhập/sửa điểm môn học làm thay đổi GPA trên trang
+            const observer = new MutationObserver(pushGpa);
+            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+          });
+        })();
     </script>
 </body>
 </html>
