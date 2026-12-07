@@ -9,8 +9,8 @@
     <meta name="apple-mobile-web-app-title" content="Lộ Trình IT">
 
     <link rel="apple-touch-icon" size="180x180" href="./icon.png?v=4">
-    <link rel="icon" type="image/png" href="./icon.png?v=4">
-    <link rel="sheetstyle" href="style.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=4">
+    <link rel="stylesheet" href="style.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -54,6 +54,10 @@
         .dimmed-card {
             opacity: 0.42;
         }
+        .overdue-card {
+    border-color: #f43f5e !important;
+    background-color: #fff1f2 !important;
+}
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -271,7 +275,11 @@
                         <option value="HK4">HK 4 (Năm 2 - Kỳ 2)</option>
                         <option value="HE2">HK Hè Năm 2</option>
                         <option value="HK5">HK 5 (Năm 3 - Kỳ 1)</option>
-                        <option value="HK6">HK 6 (Năm 3 - Kỳ 2 - Tốt nghiệp)</option>
+                        <option value="HK6">HK 6 (Năm 3 - Kỳ 2)</option>
+                        <option value="HE3">HK Hè Năm 3 (Dự phòng)</option>
+                        <option value="HK7">HK 7 (Năm 4 - Kỳ 1)</option>
+                        <option value="HK8">HK 8 (Năm 4 - Kỳ 2 - Tốt nghiệp)</option>
+                        <option value="OVERDUE">Học lại / Trả nợ môn</option>
                         <option value="IELTS">Khối Miễn Ngoại Ngữ (IELTS 6.0)</option>
                     </select>
                 </div>
@@ -308,72 +316,13 @@
             { id: 'HK4', year: 2, title: 'HK 4', subtitle: 'Năm 2 – Kỳ 2', badge: 'Chuyên ngành' },
             { id: 'HE2', year: 2, title: 'HK Hè Năm 2', subtitle: 'Hè dọn đại cương', badge: 'Nhẹ nhàng' },
             { id: 'HK5', year: 3, title: 'HK 5', subtitle: 'Năm 3 – Kỳ 1', badge: 'Dự án CNTT' },
-            { id: 'HK6', year: 3, title: 'HK 6', subtitle: 'Năm 3 – Kỳ 2', badge: 'Tốt nghiệp 3 năm' }
-            ];
-
-        // Dữ liệu mặc định chuẩn xác theo sơ đồ TDTU 26H503 & lộ trình 3 năm
-        const DEFAULT_COURSES = [
-            // Khối miễn IELTS 6.0 (12 TC + chứng chỉ)
-            { id: 'P15H11', code: 'P15H11', name: 'Tiếng Anh 1', credits: 3, semester: 'IELTS', status: 'exempt', grade: null, prereqs: [], type: 'ielts', backbone: false },
-            { id: 'P15H12', code: 'P15H12', name: 'Tiếng Anh 2', credits: 3, semester: 'IELTS', status: 'exempt', grade: null, prereqs: ['P15H11'], type: 'ielts', backbone: false },
-            { id: 'P15H13', code: 'P15H13', name: 'Tiếng Anh 3', credits: 3, semester: 'IELTS', status: 'exempt', grade: null, prereqs: ['P15H12'], type: 'ielts', backbone: false },
-            { id: 'P15H14', code: 'P15H14', name: 'Tiếng Anh 4', credits: 3, semester: 'IELTS', status: 'exempt', grade: null, prereqs: ['P15H13'], type: 'ielts', backbone: false },
-            { id: 'P15CSS', code: 'P15CSS', name: 'Chứng chỉ tiếng Anh (CĐR)', credits: 0, semester: 'IELTS', status: 'exempt', grade: null, prereqs: ['P15H14'], type: 'ielts', backbone: true },
-
-            // HK 1 (Năm 1 - Kỳ 1)
-            { id: '501032', code: '501032', name: 'Đại số tuyến tính cho CNTT', credits: 4, semester: 'HK1', status: 'completed', grade: null, prereqs: [], type: 'core', backbone: false },
-            { id: '502046', code: '502046', name: 'Nhập môn Mạng máy tính', credits: 4, semester: 'HK1', status: 'completed', grade: null, prereqs: [], type: 'core', backbone: false },
-            { id: '501042', code: '501042', name: 'Phương pháp lập trình', credits: 4, semester: 'HK1', status: 'completed', grade: null, prereqs: [], type: 'prereq', backbone: true },
-            { id: '302053', code: '302053', name: 'Pháp luật đại cương', credits: 2, semester: 'HK1', status: 'completed', grade: null, prereqs: [], type: 'general', backbone: false },
-            { id: '002031', code: '002031-34', name: 'GDQP & An ninh (HP 1-4)', credits: 0, semester: 'HK1', status: 'completed', grade: null, prereqs: [], type: 'general', backbone: false },
-            { id: 'L00019', code: 'L00019', name: 'Kỹ năng thái độ sống 1', credits: 0, semester: 'HK1', status: 'completed', grade: null, prereqs: [], type: 'skill', backbone: false },
-
-            // HK 2 (Năm 1 - Kỳ 2)
-            { id: '503005', code: '503005', name: 'Lập trình hướng đối tượng', credits: 4, semester: 'HK2', status: 'in-progress', grade: null, prereqs: ['501042'], type: 'prereq', backbone: true },
-            { id: '502044', code: '502044', name: 'Tổ chức máy tính', credits: 4, semester: 'HK2', status: 'in-progress', grade: null, prereqs: [], type: 'core', backbone: false },
-            { id: '306102', code: '306102', name: 'Triết học Mác - Lênin', credits: 3, semester: 'HK2', status: 'in-progress', grade: null, prereqs: [], type: 'politics', backbone: false },
-            { id: '001001', code: '001001', name: 'Bơi lội', credits: 1, semester: 'HK2', status: 'in-progress', grade: null, prereqs: [], type: 'pe', backbone: false },
-            { id: '50130', code: '50130', name: 'Tự chọn GDTC 1', credits: 1, semester: 'HK2', status: 'in-progress', grade: null, prereqs: [], type: 'pe', backbone: false },
-
-            // HK Hè Năm 1 (6 TC - Đã đưa Giải tích vào theo chốt)
-            { id: '501031', code: '501031', name: 'Giải tích ứng dụng cho CNTT', credits: 4, semester: 'HE1', status: 'pending', grade: null, prereqs: [], type: 'core', backbone: false },
-            { id: '306103', code: '306103', name: 'Kinh tế chính trị Mác - Lênin', credits: 2, semester: 'HE1', status: 'pending', grade: null, prereqs: ['306102'], type: 'politics', backbone: false },
-            { id: 'L00033', code: 'L00033', name: 'Kỹ năng thái độ sống 2', credits: 0, semester: 'HE1', status: 'pending', grade: null, prereqs: ['L00019'], type: 'skill', backbone: false },
-
-            // HK 3 (Năm 2 - Kỳ 1 - 17 TC)
-            { id: '504008', code: '504008', name: 'Cấu trúc dữ liệu và giải thuật', credits: 4, semester: 'HK3', status: 'pending', grade: null, prereqs: ['503005'], type: 'prereq', backbone: true },
-            { id: '502047', code: '502047', name: 'Nhập môn hệ điều hành', credits: 4, semester: 'HK3', status: 'pending', grade: null, prereqs: ['502044'], type: 'core', backbone: false },
-            { id: '501044', code: '501044', name: 'Cấu trúc rời rạc', credits: 4, semester: 'HK3', status: 'pending', grade: null, prereqs: ['501032'], type: 'core', backbone: false },
-            { id: '502061', code: '502061', name: 'Xác suất và thống kê ứng dụng CNTT', credits: 4, semester: 'HK3', status: 'pending', grade: null, prereqs: ['501031', '501032'], type: 'core', backbone: false },
-            { id: '50127', code: '50127', name: 'Nhóm tự chọn Kỹ năng (PTBV)', credits: 1, semester: 'HK3', status: 'pending', grade: null, prereqs: [], type: 'skill', backbone: false },
-
-            // HK 4 (Năm 2 - Kỳ 2 - 18 TC)
-            { id: '502051', code: '502051', name: 'Hệ cơ sở dữ liệu', credits: 4, semester: 'HK4', status: 'pending', grade: null, prereqs: ['504008'], type: 'core', backbone: false },
-            { id: '502045', code: '502045', name: 'Công nghệ phần mềm', credits: 4, semester: 'HK4', status: 'pending', grade: null, prereqs: ['504008'], type: 'prereq', backbone: true },
-            { id: '503073', code: '503073', name: 'Lập trình web và ứng dụng', credits: 4, semester: 'HK4', status: 'pending', grade: null, prereqs: ['503005'], type: 'core', backbone: false },
-            { id: '503043', code: '503043', name: 'Nhập môn Trí tuệ nhân tạo', credits: 4, semester: 'HK4', status: 'pending', grade: null, prereqs: ['504008', '501044'], type: 'core', backbone: false },
-            { id: '306104', code: '306104', name: 'Chủ nghĩa xã hội khoa học', credits: 2, semester: 'HK4', status: 'pending', grade: null, prereqs: ['306103'], type: 'politics', backbone: false },
-
-            // HK Hè Năm 2 (5 TC)
-            { id: '306105', code: '306105', name: 'Lịch sử Đảng Cộng sản Việt Nam', credits: 2, semester: 'HE2', status: 'pending', grade: null, prereqs: ['306104'], type: 'politics', backbone: false },
-            { id: '306106', code: '306106', name: 'Tư tưởng Hồ Chí Minh', credits: 2, semester: 'HE2', status: 'pending', grade: null, prereqs: ['306104'], type: 'politics', backbone: false },
-            { id: '50131', code: '50131', name: 'Tự chọn GDTC 2', credits: 1, semester: 'HE2', status: 'pending', grade: null, prereqs: [], type: 'pe', backbone: false },
-            { id: 'L00041', code: 'L00041', name: 'Kỹ năng thái độ sống 3', credits: 0, semester: 'HE2', status: 'pending', grade: null, prereqs: ['L00033'], type: 'skill', backbone: false },
-
-            // HK 5 (Năm 3 - Kỳ 1 - 21 TC)
-            { id: '504091', code: '504091', name: 'Dự án Công nghệ thông tin', credits: 4, semester: 'HK5', status: 'pending', grade: null, prereqs: ['502045', '502051', 'P15CSS'], type: 'prereq', backbone: true },
-            { id: '503044', code: '503044', name: 'Nhập môn Học máy', credits: 4, semester: 'HK5', status: 'pending', grade: null, prereqs: ['502061', '503043'], type: 'core', backbone: false },
-            { id: '503040', code: '503040', name: 'Nhập môn Xử lý ảnh số', credits: 4, semester: 'HK5', status: 'pending', grade: null, prereqs: ['504008', '501032'], type: 'core', backbone: false },
-            { id: '503067', code: '503067', name: 'Phân tích và trực quan hóa dữ liệu', credits: 4, semester: 'HK5', status: 'pending', grade: null, prereqs: ['502051', '502061'], type: 'core', backbone: false },
-            { id: 'SPEC_HK5', code: '50136_01', name: '2 môn CN Trí tuệ nhân tạo (Tự chọn)', credits: 5, semester: 'HK5', status: 'pending', grade: null, prereqs: ['503043'], type: 'spec', backbone: false },
-
-            // HK 6 (Năm 3 - Kỳ 2 - 17 TC - Tốt nghiệp)
-            { id: '504074', code: '504074', name: 'Kiến tập công nghiệp', credits: 4, semester: 'HK6', status: 'pending', grade: null, prereqs: ['504091'], type: 'grad', backbone: true },
-            { id: '502090', code: '502090', name: 'Tập sự nghề nghiệp', credits: 4, semester: 'HK6', status: 'pending', grade: null, prereqs: ['504091'], type: 'grad', backbone: true },
-            { id: '513CM6', code: '513CM6', name: 'Kỹ năng thực hành chuyên môn', credits: 1, semester: 'HK6', status: 'pending', grade: null, prereqs: ['504091'], type: 'skill', backbone: false },
-            { id: '50135', code: '50135_01', name: 'Khóa luận / Đồ án tốt nghiệp', credits: 8, semester: 'HK6', status: 'pending', grade: null, prereqs: ['504091', 'P15CSS'], type: 'grad', backbone: true }
+            { id: 'HK6', year: 3, title: 'HK 6', subtitle: 'Năm 3 – Kỳ 2', badge: 'Tốt nghiệp 3 năm' },
+            { id: 'HE3', year: 3, title: 'HK Hè Năm 3', subtitle: 'Hè dự phòng', badge: 'Tăng tốc' },
+            { id: 'HK7', year: 4, title: 'HK 7', subtitle: 'Năm 4 – Kỳ 1', badge: 'Chuyên sâu' },
+            { id: 'HK8', year: 4, title: 'HK 8', subtitle: 'Năm 4 – Kỳ 2', badge: 'Tốt nghiệp' }
         ];
 
+        const DEFAULT_COURSES = []
         let courses = [];
         let currentFilter = 'all';
         let selectedCourseId = null;
@@ -456,7 +405,7 @@
 
         // Cập nhật bảng thống kê tổng quan
         function renderStats() {
-            const totalTarget = 157;
+            const totalTarget = 149;
             let earned = 0;
             let completedCourses = 0;
             let inProgCredits = 0;
@@ -480,10 +429,9 @@
                 }
             });
 
-            // Cộng bù các môn tự chọn nhóm nhỏ nếu tổng mặc định chưa chạm 157 khi hoàn thành 100%
-            const rawTotal = courses.reduce((sum, c) => sum + Number(c.credits || 0), 0);
-            const displayEarned = completedCourses === courses.length && rawTotal < totalTarget ? totalTarget : earned;
-            const percent = Math.min(100, Math.round((displayEarned / totalTarget) * 100));
+            // Chỉ tính đúng tổng số tín chỉ của các môn đã đạt/miễn (earned)
+const displayEarned = earned;
+const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / totalTarget) * 100)) : 0;
 
             document.getElementById('earnedCredits').textContent = displayEarned;
             document.getElementById('creditPercentText').textContent = `${percent}%`;
@@ -513,113 +461,204 @@
 
         // Render khối môn miễn IELTS
         // Render khối môn miễn IELTS
-        function renderIeltsCourses() {
+               function renderIeltsCourses() {
             const container = document.getElementById('ieltsCoursesGrid');
             const ieltsList = courses.filter(c => c.semester === 'IELTS');
-            container.innerHTML = ieltsList.map(c => createCourseCardHTML(c, true)).join('');
+            container.innerHTML = ieltsList.map(c => createCourseCardHTML(c, true, false)).join('');
         }
-       // Render các cột học kỳ (Gộp gọn thành 3 Năm)
+
+        // Hàm lọc danh sách môn còn nợ / chưa đạt (điểm < 5.0 hoặc chưa hoàn thành)
+        function getDebtCourses() {
+            return courses.filter(c => {
+                if (c.semester === 'IELTS') return false;
+                const isFailedGrade = c.grade !== null && c.grade !== '' && Number(c.grade) < 5.0;
+                const isUnfinished = c.status !== 'completed' && c.status !== 'exempt';
+                return c.semester === 'OVERDUE' || isFailedGrade || isUnfinished;
+            });
+        }
+
+        // Render các cột học kỳ (4 Năm chuẩn + Tự động sinh Năm 5, Năm 6... nếu còn nợ môn)
         function renderSemesters() {
             const container = document.getElementById('semestersContainer');
-
-            // Bỏ class grid cũ ở container ngoài (nếu có) để 3 khối Năm xếp dọc gọn gàng
             container.className = 'space-y-4';
 
             const yearGroups = [
                 {
-                year: 1,
-                badge: 'NĂM 1',
-                title: 'Nền tảng & Cơ sở ngành (HK 1 • HK 2 • Hè 1)',
-                semIds: ['HK1', 'HK2', 'HE1']
+                    year: 1,
+                    badge: 'NĂM 1',
+                    title: 'Nền tảng & Cơ sở ngành (HK 1 • HK 2 • Hè 1)',
+                    semIds: ['HK1', 'HK2', 'HE1'],
+                    isExtraYear: false
                 },
                 {
-                year: 2,
-                badge: 'NĂM 2',
-                title: 'Chuyên ngành & Đồ án (HK 3 • HK 4 • Hè 2)',
-                semIds: ['HK3', 'HK4', 'HE2']
+                    year: 2,
+                    badge: 'NĂM 2',
+                    title: 'Chuyên ngành & Đồ án (HK 3 • HK 4 • Hè 2)',
+                    semIds: ['HK3', 'HK4', 'HE2'],
+                    isExtraYear: false
                 },
                 {
-                year: 3,
-                badge: 'NĂM 3',
-                title: 'Chuyên sâu & Tốt nghiệp (HK 5 • HK 6)',
-                semIds: ['HK5', 'HK6']
+                    year: 3,
+                    badge: 'NĂM 3',
+                    title: 'Chuyên sâu & Tích lũy (HK 5 • HK 6 • Hè 3)',
+                    semIds: ['HK5', 'HK6', 'HE3'],
+                    isExtraYear: false
+                },
+                {
+                    year: 4,
+                    badge: 'NĂM 4',
+                    title: 'Hoàn thiện & Tốt nghiệp (HK 7 • HK 8)',
+                    semIds: ['HK7', 'HK8'],
+                    isExtraYear: false
                 }
             ];
 
+            // Tự động tính toán các năm học lại (Năm 5, Năm 6...) nếu sau 4 năm vẫn còn môn nợ/chưa đạt
+            const debtCourses = getDebtCourses();
+            const extraSemMap = {};
+            const extraSemMeta = {};
+
+            if (debtCourses.length > 0) {
+                const MAX_COURSES_PER_TERM = 5;
+                const totalExtraTerms = Math.ceil(debtCourses.length / MAX_COURSES_PER_TERM);
+                const totalExtraYears = Math.ceil(totalExtraTerms / 2);
+
+                for (let y = 0; y < totalExtraYears; y++) {
+                    const yearNum = 5 + y;
+                    const term1Num = 9 + y * 2;
+                    const term2Num = term1Num + 1;
+
+                    const sem1Id = `HK${term1Num}`;
+                    const sem2Id = `HK${term2Num}`;
+
+                    const chunk1 = debtCourses.slice((y * 2) * MAX_COURSES_PER_TERM, (y * 2 + 1) * MAX_COURSES_PER_TERM);
+                    const chunk2 = debtCourses.slice((y * 2 + 1) * MAX_COURSES_PER_TERM, (y * 2 + 2) * MAX_COURSES_PER_TERM);
+
+                    const activeSemIds = [];
+                    if (chunk1.length > 0) {
+                        activeSemIds.push(sem1Id);
+                        extraSemMap[sem1Id] = chunk1;
+                        extraSemMeta[sem1Id] = {
+                            id: sem1Id,
+                            title: `HK ${term1Num}`,
+                            subtitle: `Năm ${yearNum} – Kỳ 1 (Trả nợ môn)`,
+                            badge: 'Học lại'
+                        };
+                    }
+                    if (chunk2.length > 0) {
+                        activeSemIds.push(sem2Id);
+                        extraSemMap[sem2Id] = chunk2;
+                        extraSemMeta[sem2Id] = {
+                            id: sem2Id,
+                            title: `HK ${term2Num}`,
+                            subtitle: `Năm ${yearNum} – Kỳ 2 (Trả nợ môn)`,
+                            badge: 'Học lại'
+                        };
+                    }
+
+                    yearGroups.push({
+                        year: yearNum,
+                        badge: `NĂM ${yearNum} (HỌC LẠI)`,
+                        title: `Kế hoạch trả nợ & hoàn tất (${activeSemIds.map(id => extraSemMeta[id].title).join(' • ')})`,
+                        semIds: activeSemIds,
+                        isExtraYear: true
+                    });
+                }
+            }
+
             container.innerHTML = yearGroups.map(group => {
-                const yearSems = SEMESTERS.filter(s => group.semIds.includes(s.id));
-                const yearCourses = courses.filter(c => group.semIds.includes(c.semester));
+                const yearSems = group.isExtraYear
+                    ? group.semIds.map(id => extraSemMeta[id])
+                    : SEMESTERS.filter(s => group.semIds.includes(s.id));
+
+                const yearCourses = group.isExtraYear
+                    ? group.semIds.flatMap(id => extraSemMap[id] || [])
+                    : courses.filter(c => group.semIds.includes(c.semester));
+
                 const totalYearCredits = yearCourses.reduce((sum, c) => sum + Number(c.credits || 0), 0);
-                const completedYearCredits = yearCourses
-                .filter(c => c.status === 'completed' || c.status === 'exempt')
-                .reduce((sum, c) => sum + Number(c.credits || 0), 0);
+                const completedYearCredits = group.isExtraYear
+                    ? 0
+                    : yearCourses
+                        .filter(c => c.status === 'completed' || c.status === 'exempt')
+                        .reduce((sum, c) => sum + Number(c.credits || 0), 0);
 
                 const semsHTML = yearSems.map(sem => {
-                const semCourses = courses.filter(c => c.semester === sem.id);
-                const totalSemCredits = semCourses.reduce((sum, c) => sum + Number(c.credits || 0), 0);
-                const completedSemCredits = semCourses
-                    .filter(c => c.status === 'completed' || c.status === 'exempt')
-                    .reduce((sum, c) => sum + Number(c.credits || 0), 0);
+                    const semCourses = group.isExtraYear
+                        ? (extraSemMap[sem.id] || [])
+                        : courses.filter(c => c.semester === sem.id);
 
-                const isSummer = sem.id.startsWith('HE');
-                const headerBg = isSummer
-                    ? 'bg-amber-50 border-amber-200 text-amber-950'
-                    : (sem.id === 'HK6' ? 'bg-indigo-50 border-indigo-200 text-indigo-950' : 'bg-slate-100 border-slate-200 text-slate-900');
+                    const totalSemCredits = semCourses.reduce((sum, c) => sum + Number(c.credits || 0), 0);
+                    const completedSemCredits = group.isExtraYear
+                        ? 0
+                        : semCourses
+                            .filter(c => c.status === 'completed' || c.status === 'exempt')
+                            .reduce((sum, c) => sum + Number(c.credits || 0), 0);
 
-                return `
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-2xs flex flex-col overflow-hidden">
-                    <div class="px-3 py-2.5 border-b ${headerBg}">
-                        <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                            <h4 class="font-extrabold text-sm">${sem.title}</h4>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 border border-black/10">${sem.badge}</span>
+                    const isSummer = sem.id.startsWith('HE');
+                    const headerBg = group.isExtraYear
+                        ? 'bg-rose-50 border-rose-200 text-rose-950'
+                        : isSummer
+                            ? 'bg-amber-50 border-amber-200 text-amber-950'
+                            : (sem.id === 'HK8' ? 'bg-indigo-50 border-indigo-200 text-indigo-950' : 'bg-slate-100 border-slate-200 text-slate-900');
+
+                    return `
+                        <div class="bg-white rounded-xl border ${group.isExtraYear ? 'border-rose-200' : 'border-slate-200'} shadow-2xs flex flex-col overflow-hidden">
+                            <div class="px-3 py-2.5 border-b ${headerBg}">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div>
+                                        <div class="flex items-center gap-1.5">
+                                            <h4 class="font-extrabold text-sm">${sem.title}</h4>
+                                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/80 border border-black/10">${sem.badge}</span>
+                                        </div>
+                                        <p class="text-[11px] opacity-75 mt-0.5">${sem.subtitle}</p>
+                                    </div>
+                                    <div class="text-right shrink-0">
+                                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white shadow-2xs border border-slate-200/80">
+                                            ${group.isExtraYear ? `${totalSemCredits} TC nợ` : `${completedSemCredits}/${totalSemCredits} TC`}
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
-                            <p class="text-[11px] opacity-75 mt-0.5">${sem.subtitle}</p>
+                            <div class="p-2 space-y-1.5 flex-1 ${group.isExtraYear ? 'bg-rose-50/30' : 'bg-slate-50/50'}">
+                                ${semCourses.length > 0
+                                    ? semCourses.map(c => createCourseCardHTML(c, false, group.isExtraYear)).join('')
+                                    : `<div class="text-center py-5 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">Chưa có môn trong kỳ này</div>`
+                                }
+                            </div>
                         </div>
-                        <div class="text-right shrink-0">
-                            <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white shadow-2xs border border-slate-200/80">
-                            ${completedSemCredits}/${totalSemCredits} TC
-                            </span>
-                        </div>
-                        </div>
-                    </div>
-                    <div class="p-2 space-y-1.5 flex-1 bg-slate-50/50">
-                        ${semCourses.length > 0
-                        ? semCourses.map(c => createCourseCardHTML(c, false)).join('')
-                        : `<div class="text-center py-5 text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">Chưa có môn trong kỳ này</div>`
-                        }
-                    </div>
-                    </div>
-                `;
+                    `;
                 }).join('');
 
-                const gridColsClass = yearSems.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2';
+                const gridColsClass = yearSems.length === 3 ? 'lg:grid-cols-3' : (yearSems.length === 1 ? 'lg:grid-cols-1' : 'lg:grid-cols-2');
+                const yearBadgeStyle = group.isExtraYear ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+                const yearCreditBadgeStyle = group.isExtraYear
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : 'bg-blue-50 text-blue-600 border-blue-200/70';
 
                 return `
-                <details open class="group bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                    <summary class="flex items-center justify-between px-4 py-3 bg-slate-50/80 hover:bg-slate-100/80 cursor-pointer list-none select-none border-b border-slate-200/70 transition-colors">
-                    <div class="flex items-center gap-2.5">
-                        <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg bg-slate-900 text-white tracking-wide">${group.badge}</span>
-                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">${group.title}</h3>
-                    </div>
-                    <div class="flex items-center gap-2.5 shrink-0">
-                        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-200/70">
-                        ${completedYearCredits}/${totalYearCredits} TC
-                        </span>
-                        <span class="text-slate-400 text-xs transition-transform duration-200 group-open:rotate-180">▼</span>
-                    </div>
-                    </summary>
-                    <div class="p-3 grid grid-cols-1 ${gridColsClass} gap-3 bg-slate-100/40">
-                    ${semsHTML}
-                    </div>
-                </details>
+                    <details ${group.year <= 3 || group.isExtraYear ? 'open' : ''} class="group bg-white rounded-2xl border ${group.isExtraYear ? 'border-rose-300' : 'border-slate-200/90'} shadow-xs overflow-hidden">
+                        <summary class="flex items-center justify-between px-4 py-3 ${group.isExtraYear ? 'bg-rose-50/60 hover:bg-rose-100/60' : 'bg-slate-50/80 hover:bg-slate-100/80'} cursor-pointer list-none select-none border-b border-slate-200/70 transition-colors">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg ${yearBadgeStyle} tracking-wide">${group.badge}</span>
+                                <h3 class="font-bold text-slate-800 text-sm sm:text-base">${group.title}</h3>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full border ${yearCreditBadgeStyle}">
+                                    ${group.isExtraYear ? `Cần trả: ${totalYearCredits} TC (${yearCourses.length} môn)` : `${completedYearCredits}/${totalYearCredits} TC`}
+                                </span>
+                                <span class="text-slate-400 text-xs transition-transform duration-200 group-open:rotate-180">▼</span>
+                            </div>
+                        </summary>
+                        <div class="p-3 grid grid-cols-1 ${gridColsClass} gap-3 bg-slate-100/40">
+                            ${semsHTML}
+                        </div>
+                    </details>
                 `;
             }).join('');
         }
 
         // Tạo HTML cho từng thẻ môn học
-        function createCourseCardHTML(c, isCompact) {
+        function createCourseCardHTML(c, isCompact, isExtraYear = false) {
             const prereqSet = selectedCourseId ? getAllPrereqs(selectedCourseId) : new Set();
             const unlockSet = selectedCourseId ? getAllUnlocks(selectedCourseId) : new Set();
 
@@ -655,7 +694,10 @@
                 statusStyles = 'bg-amber-50/80 border-amber-300 hover:border-amber-400';
                 statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Đang học</span>';
             }
-
+            const isFailed = c.grade !== null && c.grade !== '' && Number(c.grade) < 5.0;
+            if (isFailed|| isExtraYear) {
+                statusStyles += ' overdue-card';
+            }
             // Chấm màu ký hiệu TDTU góc phải
             let dotIndicator = '';
             if (c.backbone) {
@@ -898,7 +940,9 @@
                     showToast(`Đã cập nhật môn "${course.name}"`);
                 }
             }
-
+            if (grade !== null && grade < 5.0 && status === 'completed') {
+                showToast(`Lưu ý: Điểm ${grade} (< 5.0) sẽ được tính là môn nợ cần học lại!`);
+            }
             saveToStorage();
             closeModal();
             renderAll();
