@@ -164,18 +164,19 @@
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
-        const firebaseConfig = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT_ID.appspot.com",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID"
+       const firebaseConfig = {
+          apiKey: "AIzaSyBaoFEXeK5tEHCYvDAJGugWIdtKxkqendo",
+          authDomain: "tdtu-drl-sync.firebaseapp.com",
+          projectId: "tdtu-drl-sync",
+          storageBucket: "tdtu-drl-sync.firebasestorage.app",
+          messagingSenderId: "562738202016",
+          appId: "1:562738202016:web:b973defae7524671b1d0c5",
+          measurementId: "G-G42BPGQQK4"
         };
-
+        
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        let isRegister = false;
+        const db = getFirestore(app);
 
         // Kiểm tra nếu bị chuyển hướng từ trang con về (ví dụ ?redirect=drl/index.html)
         const urlParams = new URLSearchParams(window.location.search);
