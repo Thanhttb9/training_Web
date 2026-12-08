@@ -60,6 +60,14 @@
         }
     </style>
     <script type="module" src="../auth-guard.js"></script>
+        <link rel="prefetch" href="../drl/index.html" as="document">
+    <script type="speculationrules">
+    {
+      "prerender": [
+        { "urls": ["../drl/index.html", "../drl/"] }
+      ]
+    }
+</script>
 </head>
 <body class="min-h-screen flex flex-col">
 
