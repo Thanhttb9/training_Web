@@ -31,7 +31,6 @@
         }
     </script>
     <style>
-        /* Tùy chỉnh thanh cuộn mượt mà */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -64,22 +63,21 @@
                 </div>
             </div>
 
-            <!-- Nút xóa tất cả dữ liệu về 0 -->
             <!-- Nút chuyển trang & xóa tất cả dữ liệu về 0 -->
             <div class="flex items-center gap-2">
-              <a href="../lotrinh/index.html" title="Quay về Lộ trình học tập & Tính GPA">
-                <i class="fa-solid fa-route"></i>
+                <a href="../lotrinh/index.html" title="Quay về Lộ trình học tập & Tính GPA" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-solid fa-route"></i>
                     <span>Lộ trình CNTT</span>
-                  </a>
-            <button onclick="openClearModal()" class="bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2 shadow-sm">
-                <i class="fa-solid fa-trash-can"></i>
-                <span>Xóa dữ liệu</span>
-              </button>
+                </a>
+                <button onclick="openClearModal()" class="bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Xóa dữ liệu</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Hộp thông báo trạng thái (Toast Notification) thay thế alert() -->
+    <!-- Hộp thông báo trạng thái (Toast Notification) -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- Nội dung chính -->
@@ -89,7 +87,7 @@
             <!-- CỘT TRÁI (7 CỘT): NHẬP LIỆU THÔNG MINH & CHI TIẾT CÁC MỤC ĐRL -->
             <div class="lg:col-span-7 space-y-6">
 
-                <!-- 1. BỘ PHÂN LOẠI HOẠT ĐỘNG THÔNG MINH (SMART AUTO-CLASSIFIER) -->
+                <!-- 1. BỘ PHÂN LOẠI HOẠT ĐỘNG THÔNG MINH -->
                 <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2.5">
@@ -107,7 +105,6 @@
                     </div>
 
                     <form id="activity-form" onsubmit="handleAddActivity(event)" class="space-y-4">
-                        <!-- Ô nhập tên hoạt động -->
                         <div>
                             <label for="act-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
                                 Tên hoạt động / sự kiện / thành tích <span class="text-rose-500">*</span>
@@ -125,7 +122,6 @@
                                     <i class="fa-solid fa-circle-xmark"></i>
                                 </button>
                             </div>
-                            <!-- Gợi ý từ khóa nhanh -->
                             <div class="flex flex-wrap items-center gap-1.5 mt-2">
                                 <span class="text-[11px] text-slate-400 font-medium">Thử nhanh:</span>
                                 <button type="button" onclick="fillQuickExample('Like & Share bài truyền thông')" class="text-[11px] bg-blue-50/80 hover:bg-blue-100 text-tdtu-blue font-medium px-2.5 py-1 rounded-lg transition border border-blue-200/70">+ Like/Share bài (+3đ Mục IV)</button>
@@ -136,7 +132,6 @@
                             </div>
                         </div>
 
-                        <!-- Khung kết quả phân tích tự động -->
                         <div id="ai-suggestion-panel" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-3 transition-all duration-200">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="text-xs font-semibold text-tdtu-blue flex items-center gap-1.5">
@@ -157,7 +152,6 @@
                             <p id="ai-reason-tag" class="text-[11px] text-slate-600 italic leading-relaxed">Đang chờ nhập tên hoạt động...</p>
 
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                                <!-- Chọn Mục -->
                                 <div class="sm:col-span-5">
                                     <label for="act-category" class="block text-[11px] font-medium text-slate-500 mb-1">Thuộc Mục đánh giá</label>
                                     <select id="act-category" onchange="handleManualOverride('category')" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue transition-all duration-200">
@@ -168,13 +162,11 @@
                                     </select>
                                 </div>
 
-                                <!-- Số điểm -->
                                 <div class="sm:col-span-3">
                                     <label for="act-points" class="block text-[11px] font-medium text-slate-500 mb-1">Điểm cộng</label>
                                     <input type="number" id="act-points" min="1" max="20" step="1" value="3" oninput="handleManualOverride('points')" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-tdtu-blue focus:outline-none focus:ring-2 focus:ring-tdtu-blue transition-all duration-200">
                                 </div>
 
-                                <!-- Hình thức Check-in trực tiếp -->
                                 <div class="sm:col-span-4 flex flex-col justify-end">
                                     <label id="act-checkin-wrapper" class="flex items-center gap-2 cursor-pointer bg-white border border-slate-300 rounded-xl px-3 py-2 hover:bg-blue-50/50 transition-all duration-200 select-none">
                                         <input type="checkbox" id="act-checkin" checked onchange="handleManualOverride('checkin')" class="w-4 h-4 text-tdtu-blue rounded focus:ring-tdtu-blue">
@@ -197,7 +189,7 @@
                 <!-- 2. CHI TIẾT TỪNG MỤC ĐÁNH GIÁ THEO QUY CHẾ TDTU -->
                 <div class="space-y-4">
 
-                    <!-- MỤC II: HỌC TẬP & NGHIÊN CỨU KHOA HỌC (TỰ ĐỘNG QUY ĐỔI GPA) -->
+                    <!-- MỤC II -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -213,7 +205,6 @@
                         </div>
 
                         <div class="p-5 space-y-4">
-                            <!-- Khung nhập GPA tự động quy đổi điểm ĐRL -->
                             <div class="bg-gradient-to-r from-slate-50 to-blue-50/60 rounded-xl p-4 border border-blue-200/70 space-y-3">
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
@@ -242,7 +233,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Dòng hiển thị rõ điểm quy đổi tự động từ GPA ngay trong thẻ Mục II -->
                                 <div class="pt-2.5 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                                     <span id="gpa-auto-line" class="font-semibold text-tdtu-blue flex items-center gap-1.5">
                                         <i class="fa-solid fa-bolt"></i>
@@ -254,12 +244,11 @@
                                 </div>
                             </div>
 
-                            <!-- Danh sách hoạt động Mục II -->
                             <div id="list-II" class="divide-y divide-slate-100"></div>
                         </div>
                     </section>
 
-                    <!-- MỤC III: CHẤP HÀNH NỘI QUY, QUY CHẾ -->
+                    <!-- MỤC III -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
                             <div>
@@ -282,7 +271,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC IV: CHÍNH TRỊ, VĂN HÓA, VĂN NGHỆ, THỂ THAO -->
+                    <!-- MỤC IV -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
                             <div>
@@ -301,7 +290,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC V: CỘNG ĐỒNG, XÃ HỘI, TÌNH NGUYỆN -->
+                    <!-- MỤC V -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
                             <div>
@@ -320,7 +309,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC VI: TIÊN PHONG, GƯƠNG MẪU (TỰ ĐỘNG ĐẾM CHECK-IN) -->
+                    <!-- MỤC VI -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-indigo-50/80 px-5 py-3.5 border-b border-indigo-100 flex items-center justify-between">
                             <div>
@@ -332,7 +321,6 @@
                             </span>
                         </div>
                         <div class="p-5 space-y-4">
-                            <!-- Thanh tiến độ đếm hoạt động trực tiếp -->
                             <div>
                                 <div class="flex items-center justify-between text-xs mb-1.5">
                                     <span class="font-semibold text-slate-700">
@@ -350,7 +338,6 @@
                                 </div>
                             </div>
 
-                            <!-- Checkbox cán bộ lớp / Đoàn - Hội -->
                             <div class="pt-2 border-t border-slate-100">
                                 <label class="flex items-center justify-between cursor-pointer bg-slate-50 hover:bg-slate-100/80 p-3 rounded-xl border border-slate-200/70 transition select-none">
                                     <div class="flex items-center gap-2.5">
@@ -366,7 +353,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC VII: ĐIỂM THƯỞNG ĐẶC BIỆT -->
+                    <!-- MỤC VII -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-amber-50/80 px-5 py-3.5 border-b border-amber-100 flex items-center justify-between">
                             <div>
@@ -407,7 +394,6 @@
                             </div>
                         </div>
 
-                        <!-- Thanh tiến độ ĐRL tổng -->
                         <div class="mt-5 relative z-10">
                             <div class="w-full bg-blue-950/60 rounded-full h-2.5 overflow-hidden">
                                 <div id="total-drl-bar" class="bg-rose-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -420,7 +406,6 @@
                         </div>
                     </div>
 
-                    <!-- Bảng tóm tắt 6 mục -->
                     <div class="p-5">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Bảng phân bổ điểm từng mục</h4>
                         <div class="space-y-2 text-xs">
@@ -450,14 +435,12 @@
                             </div>
                         </div>
 
-                        <!-- Gợi ý tối ưu điểm thông minh -->
                         <div id="drl-advice-box" class="mt-4 bg-blue-50/80 border border-blue-200/80 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
-                            <!-- Cập nhật động bằng JS -->
                         </div>
                     </div>
                 </section>
 
-                <!-- THẺ ĐÁNH GIÁ KHẢ NĂNG NHẬN HỌC BỔNG TDTU (TỰ ĐỘNG CẬP NHẬT KHI NHẬP GPA & ĐRL) -->
+                <!-- THẺ ĐÁNH GIÁ KHẢ NĂNG NHẬN HỌC BỔNG TDTU -->
                 <section class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
@@ -469,12 +452,17 @@
                                 <p class="text-[11px] text-slate-500">Tự động xét theo GPA & Tổng ĐRL hiện tại</p>
                             </div>
                         </div>
-                        <span id="scholarship-prob-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 border border-slate-200">
-                            0% Khả năng
+                        <span id="scholarship-prob-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
+                            Chưa đủ điều kiện
                         </span>
                     </div>
+                </section>
 
-    <!-- Modal Xác Nhận Xóa Tất Cả (Thay thế confirm()) -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Xác Nhận Xóa Tất Cả -->
     <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-4">
@@ -491,7 +479,7 @@
         </div>
     </div>
 
-   <script>
+    <script>
         // =========================================================================
         // 1. KHỞI TẠO TRẠNG THÁI & LẮNG NGHE ĐỒNG BỘ TỪ CLOUD (AUTH-GUARD.JS)
         // =========================================================================
