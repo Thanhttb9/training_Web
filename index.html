@@ -164,8 +164,8 @@
         } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
         // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
-       const firebaseConfig = {
-          apiKey: "AIzaSyBaoFEXeK5tEHCYvDAJGugWIdtKxkqendo",
+      const firebaseConfig = {
+          apiKey: "AIzaSyBaoFEXeK5tEHcYVdAJGugWiDtKxkqendo",
           authDomain: "tdtu-drl-sync.firebaseapp.com",
           projectId: "tdtu-drl-sync",
           storageBucket: "tdtu-drl-sync.firebasestorage.app",
@@ -174,8 +174,11 @@
           measurementId: "G-G42BPGQQK4"
         };
         
+        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
         const auth = getAuth(app);
+        const db = getFirestore(app);
         
 
         // Kiểm tra nếu bị chuyển hướng từ trang con về (ví dụ ?redirect=drl/index.html)
