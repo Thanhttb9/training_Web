@@ -177,9 +177,45 @@
         
 
         // Kiểm tra nếu bị chuyển hướng từ trang con về (ví dụ ?redirect=drl/index.html)
-        const urlParams = new URLSearchParams(window.location.search);
-        const redirectTarget = urlParams.get('redirect');
-
+        const params = new URLSearchParams(window.location.search);
+        const redirectTarget = params.get("redirect") || "./lotrinh/index.html";
+        
+        // Nếu đã đăng nhập sẵn thì chuyển thẳng vào trong
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            sessionStorage.setItem("tdtu_auth_verified", "1");
+            window.location.replace(redirectTarget);
+          }
+        });
+        
+        // Xử lý nút Đăng nhập bằng Google
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
+        
+        const btnGoogle = document.getElementById("btn-google-login");
+        if (btnGoogle) {
+          btnGoogle.addEventListener("click", async () => {
+            try {
+              btnGoogle.disabled = true;
+              const result = await signInWithPopup(auth, googleProvider);
+              if (result.user) {
+                sessionStorage.setItem("tdtu_auth_verified", "1");
+                window.location.replace(redirectTarget);
+              }
+            } catch (err) {
+              console.error("Google Sign-in Error:", err.code, err.message);
+              const errBox = document.getElementById("error-message") || document.querySelector("[class*='bg-rose']");
+              if (errBox) {
+                errBox.textContent = err.code === "auth/unauthorized-domain"
+                  ? "Chưa thêm tên miền thanhttb9.github.io vào Authorized domains trong Firebase!"
+                  : "Đăng nhập Google thất bại (" + err.code + "). Vui lòng thử lại!";
+                errBox.classList.remove("hidden");
+              }
+            } finally {
+              btnGoogle.disabled = false;
+            }
+          });
+        }
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 if (redirectTarget) {
