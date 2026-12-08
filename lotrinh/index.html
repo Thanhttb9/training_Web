@@ -55,9 +55,9 @@
             opacity: 0.42;
         }
         .overdue-card {
-    border-color: #f43f5e !important;
-    background-color: #fff1f2 !important;
-}
+            border-color: #f43f5e !important;
+            background-color: #fff1f2 !important;
+        }
     </style>
     <script type="module" src="../auth-guard.js"></script>
 </head>
@@ -75,11 +75,10 @@
                 </div>
 
                 <!-- Các nút tác vụ siêu gọn -->
-
                 <div class="flex items-center gap-1 shrink-0">
                     <a href="../drl/" title="Tính Điểm Rèn Luyện & Học Bổng" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm">
                         ĐRL &amp; HB
-                          </a>
+                    </a>
                     <button onclick="openAddCourseModal()" title="Thêm môn học" class="bg-blue-600 hover:bg-blue-500 text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg transition shadow-2xs">
                         + Môn
                     </button>
@@ -206,7 +205,7 @@
             </div>
         </div>
 
-        <!-- Bảng Lộ Trình Các Học Kỳ (Cuộn ngang trên Desktop/Mobile hoặc xếp cột linh hoạt) -->
+        <!-- Bảng Lộ Trình Các Học Kỳ -->
         <div>
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
@@ -323,7 +322,7 @@
             { id: 'HK8', year: 4, title: 'HK 8', subtitle: 'Năm 4 – Kỳ 2', badge: 'Tốt nghiệp' }
         ];
 
-        const DEFAULT_COURSES = []
+        const DEFAULT_COURSES = [];
         let courses = [];
         let currentFilter = 'all';
         let selectedCourseId = null;
@@ -404,7 +403,7 @@
             updateDependencyBanner();
         }
 
-        // Cập nhật bảng thống kê tổng quan
+        // Cập nhật bảng thống kê tổng quan & đồng bộ GPA sang trang ĐRL & HB
         function renderStats() {
             const totalTarget = 149;
             let earned = 0;
@@ -430,9 +429,8 @@
                 }
             });
 
-            // Chỉ tính đúng tổng số tín chỉ của các môn đã đạt/miễn (earned)
-const displayEarned = earned;
-const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / totalTarget) * 100)) : 0;
+            const displayEarned = earned;
+            const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / totalTarget) * 100)) : 0;
 
             document.getElementById('earnedCredits').textContent = displayEarned;
             document.getElementById('creditPercentText').textContent = `${percent}%`;
@@ -449,6 +447,7 @@ const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / tota
             if (gradedCredits > 0) {
                 const gpa = (weightedScoreSum / gradedCredits).toFixed(2);
                 gpaEl.textContent = gpa;
+                localStorage.setItem('tdtu_shared_gpa', gpa);
                 if (gpa >= 8.5) rankEl.textContent = 'Xuất sắc (Max TC)';
                 else if (gpa >= 8.0) rankEl.textContent = 'Giỏi (Mở trần)';
                 else if (gpa >= 7.0) rankEl.textContent = 'Khá (Đủ chuẩn)';
@@ -457,12 +456,12 @@ const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / tota
             } else {
                 gpaEl.textContent = '--';
                 rankEl.textContent = 'Mục tiêu ≥ 7.0';
+                localStorage.removeItem('tdtu_shared_gpa');
             }
         }
 
         // Render khối môn miễn IELTS
-        // Render khối môn miễn IELTS
-               function renderIeltsCourses() {
+        function renderIeltsCourses() {
             const container = document.getElementById('ieltsCoursesGrid');
             const ieltsList = courses.filter(c => c.semester === 'IELTS');
             container.innerHTML = ieltsList.map(c => createCourseCardHTML(c, true, false)).join('');
@@ -696,9 +695,10 @@ const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / tota
                 statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Đang học</span>';
             }
             const isFailed = c.grade !== null && c.grade !== '' && Number(c.grade) < 5.0;
-            if (isFailed|| isExtraYear) {
+            if (isFailed || isExtraYear) {
                 statusStyles += ' overdue-card';
             }
+
             // Chấm màu ký hiệu TDTU góc phải
             let dotIndicator = '';
             if (c.backbone) {
@@ -1024,31 +1024,24 @@ const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / tota
             }, 2800);
         }
 
-        window.onload = initApp;
-        (function syncRoadmapGpaToDrl() {
-          const pushGpa = () => {
-            // Tìm đúng thẻ có chữ "GPA (10)" và lấy số ở thẻ liền kề bên dưới
-            const allNodes = document.querySelectorAll('div, span, p');
-            for (const el of allNodes) {
-              if (el.children.length === 0 && el.textContent.trim().startsWith('GPA')) {
-                const valueEl = el.nextElementSibling;
-                if (valueEl) {
-                  const val = parseFloat(valueEl.textContent.trim());
-                  if (!isNaN(val) && val >= 0 && val <= 10) {
-                    localStorage.setItem('tdtu_shared_gpa', val.toFixed(2));
-                    return;
-                  }
+        // Tự động cập nhật giao diện & GPA khi auth-guard.js tải dữ liệu từ Firebase Firestore
+        (function hookRoadmapCloudSync() {
+            const origSetItem = localStorage.setItem.bind(localStorage);
+            localStorage.setItem = function(key, value) {
+                origSetItem(key, value);
+                if (key === 'tdtu_it_roadmap_v1') {
+                    try {
+                        const latest = JSON.parse(value);
+                        if (Array.isArray(latest) && JSON.stringify(latest) !== JSON.stringify(courses)) {
+                            courses = latest;
+                            renderAll();
+                        }
+                    } catch (e) {}
                 }
-              }
-            }
-          };
-        
-          window.addEventListener('DOMContentLoaded', () => {
-            setTimeout(pushGpa, 200);
-            const observer = new MutationObserver(pushGpa);
-            observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-          });
+            };
         })();
+
+        window.onload = initApp;
     </script>
 </body>
 </html>
