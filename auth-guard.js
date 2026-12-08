@@ -19,17 +19,22 @@ const db = getFirestore(app);
 // Ẩn nội dung trang cho đến khi xác thực xong để tránh lộ giao diện trước khi redirect
 document.documentElement.style.visibility = 'hidden';
 
-// Xác định đường dẫn về trang đăng nhập gốc
-const isSubFolder = window.location.pathname.includes('/drl/');
-const loginUrl = isSubFolder ? '../index.html' : './index.html';
+// Xác định trang hiện tại đang ở thư mục con nào
+const path = window.location.pathname;
+const isInDrl = path.includes('/drl/');
+const isInLotrinh = path.includes('/lotrinh/');
+const loginUrl = (isInDrl || isInLotrinh) ? '../index.html' : './index.html';
 
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
-        // Chưa đăng nhập -> Đá về trang đăng nhập kèm tham số quay lại trang hiện tại
-        const currentPath = isSubFolder ? './drl/index.html' : './lotrinh.html';
+        // Chưa đăng nhập -> Đá về trang đăng nhập gốc kèm đường dẫn quay lại chính xác
+        let currentPath = './lotrinh/index.html';
+        if (isInDrl) currentPath = './drl/index.html';
+        
         window.location.replace(`${loginUrl}?redirect=${encodeURIComponent(currentPath)}`);
         return;
     }
+    // ... (Giữ nguyên phần đồng bộ Firestore phía dưới)
 
     // Đã đăng nhập hợp lệ -> Tải dữ liệu từ Cloud về localStorage trước khi hiển thị trang
     const userDocRef = doc(db, 'tdtu_user_storage', user.uid);
