@@ -2,11 +2,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// DÁN CÙNG CẤU HÌNH FIREBASE VÀO ĐÂY
-// Import the functions you need from the SDKs you need
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyByIxkzzKymeljVJDMWlQtmh5qw9dOujyA",
   authDomain: "tdtu-drl-sync.firebaseapp.com",
@@ -17,63 +12,70 @@ const firebaseConfig = {
   measurementId: "G-G42BPGQQK4"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig)
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-// Ẩn nội dung trang cho đến khi xác thực xong để tránh lộ giao diện trước khi redirect
-document.documentElement.style.visibility = 'hidden';
 
-// Xác định trang hiện tại đang ở thư mục con nào
 const path = window.location.pathname;
 const isInDrl = path.includes('/drl/');
 const isInLotrinh = path.includes('/lotrinh/');
 const loginUrl = (isInDrl || isInLotrinh) ? '../index.html' : './index.html';
 
+// Chỉ ẩn trang ở lần đầu tiên chưa có cờ xác thực trong phiên; chuyển trang nội bộ hiện ngay lập tức
+if (sessionStorage.getItem('tdtu_auth_verified') !== '1') {
+    document.documentElement.style.visibility = 'hidden';
+}
+
 onAuthStateChanged(auth, async (user) => {
     if (!user) {
-        // Chưa đăng nhập -> Đá về trang đăng nhập gốc kèm đường dẫn quay lại chính xác
+        sessionStorage.removeItem('tdtu_auth_verified');
         let currentPath = './lotrinh/index.html';
         if (isInDrl) currentPath = './drl/index.html';
-        
         window.location.replace(`${loginUrl}?redirect=${encodeURIComponent(currentPath)}`);
         return;
     }
-    // ... (Giữ nguyên phần đồng bộ Firestore phía dưới)
 
-    // Đã đăng nhập hợp lệ -> Tải dữ liệu từ Cloud về localStorage trước khi hiển thị trang
+    sessionStorage.setItem('tdtu_auth_verified', '1');
+    document.documentElement.style.visibility = 'visible';
+
     const userDocRef = doc(db, 'tdtu_user_storage', user.uid);
+    let isSyncingFromCloud = false;
+
     try {
         const snap = await getDoc(userDocRef);
         if (snap.exists() && snap.data().storageData) {
+            isSyncingFromCloud = true;
             const cloudStorage = snap.data().storageData;
             Object.keys(cloudStorage).forEach((key) => {
-                localStorage.setItem(key, cloudStorage[key]);
+                if (localStorage.getItem(key) !== cloudStorage[key]) {
+                    localStorage.setItem(key, cloudStorage[key]);
+                }
             });
-            // Gọi hàm render lại giao diện nếu trang có sẵn
+            isSyncingFromCloud = false;
             if (typeof window.renderAll === 'function') window.renderAll();
         } else {
-            // Lần đầu đăng nhập: đẩy dữ liệu hiện có trên máy lên Cloud
             await pushAllLocalStorageToCloud(userDocRef, user.email);
         }
     } catch (e) {
+        isSyncingFromCloud = false;
         console.error('Lỗi đồng bộ dữ liệu Cloud:', e);
     }
 
-    // Hiển thị trang web sau khi đã đồng bộ xong
-    document.documentElement.style.visibility = 'visible';
-
-    // Tự động bắt mọi thay đổi của localStorage để lưu ngay lên Cloud
-    const originalSetItem = localStorage.setItem;
+    // Bắt thay đổi localStorage để đẩy lên Cloud (giữ nguyên chuỗi hook của trang con)
+    const currentSetItem = localStorage.setItem.bind(localStorage);
     localStorage.setItem = function(key, value) {
-        originalSetItem.apply(this, arguments);
-        pushAllLocalStorageToCloud(userDocRef, user.email);
+        currentSetItem(key, value);
+        if (!isSyncingFromCloud && key && key.startsWith('tdtu_')) {
+            pushAllLocalStorageToCloud(userDocRef, user.email);
+        }
     };
 
-    const originalRemoveItem = localStorage.removeItem;
+    const currentRemoveItem = localStorage.removeItem.bind(localStorage);
     localStorage.removeItem = function(key) {
-        originalRemoveItem.apply(this, arguments);
-        pushAllLocalStorageToCloud(userDocRef, user.email);
+        currentRemoveItem(key);
+        if (!isSyncingFromCloud && key && key.startsWith('tdtu_')) {
+            pushAllLocalStorageToCloud(userDocRef, user.email);
+        }
     };
 });
 
@@ -96,8 +98,8 @@ async function pushAllLocalStorageToCloud(docRef, email) {
     }
 }
 
-// Hàm đăng xuất dùng chung nếu bạn muốn gắn vào nút trên header
 window.logoutFromSystem = async () => {
+    sessionStorage.removeItem('tdtu_auth_verified');
     await signOut(auth);
     window.location.replace(loginUrl);
 };
