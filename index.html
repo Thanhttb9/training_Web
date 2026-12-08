@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập Hệ Thống - TDTU CNTT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        tdtu: { blue: '#004A99', dark: '#003366', red: '#D9232E', accent: '#0072CE' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header giống hệt giao diện hệ thống -->
+    <header class="bg-gradient-to-r from-tdtu-dark via-tdtu-blue to-tdtu-accent text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-tdtu-blue font-extrabold text-lg px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
+                    <span class="text-tdtu-red">TDT</span><span>U</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">Hệ Thống Quản Lý Học Tập, ĐRL & Học Bổng</h1>
+                    <p class="text-xs text-blue-100">Khoa Công nghệ thông tin • Chương trình Tiên tiến (2026–2027)</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khung Đăng nhập / Chọn trang sau khi đăng nhập -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+        
+        <!-- CARD 1: FORM ĐĂNG NHẬP -->
+        <div id="login-card" class="w-full max-w-md bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 space-y-6">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-50 text-tdtu-blue flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <div>
+                        <h2 id="auth-title" class="text-lg font-extrabold text-slate-900">Đăng Nhập Hệ Thống</h2>
+                        <p id="auth-subtitle" class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                            Vui lòng nhập Email và Mật khẩu của bạn để truy cập & đồng bộ dữ liệu.
+                        </p>
+                    </div>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                    QUY CHẾ TDTU
+                </span>
+            </div>
+
+            <div id="auth-alert" class="hidden rounded-xl p-3 text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200"></div>
+
+            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Địa chỉ Email / Tên đăng nhập <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"><i class="fa-regular fa-envelope"></i></span>
+                        <input type="email" id="email-input" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" id="password-input" minlength="6" placeholder="Nhập mật khẩu của bạn" required
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-10 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        <button type="button" onclick="togglePwd()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                        <input type="checkbox" id="remember-check" checked class="w-4 h-4 text-tdtu-blue rounded">
+                        <span>Ghi nhớ đăng nhập</span>
+                    </label>
+                    <button type="button" onclick="resetPwd()" class="font-semibold text-tdtu-blue hover:underline">Quên mật khẩu?</button>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full bg-tdtu-blue hover:bg-tdtu-dark text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span id="submit-text">Đăng Nhập</span>
+                </button>
+            </form>
+
+            <div class="text-center text-xs text-slate-600">
+                <span id="switch-label">Chưa có tài khoản đồng bộ?</span>
+                <button type="button" onclick="switchMode()" id="switch-btn" class="font-bold text-tdtu-blue hover:underline ml-1">Đăng ký ngay</button>
+            </div>
+
+            <div class="relative flex items-center justify-center">
+                <div class="border-t border-slate-200 w-full"></div>
+                <span class="bg-white px-3 text-[11px] text-slate-400 whitespace-nowrap">hoặc đăng nhập với</span>
+                <div class="border-t border-slate-200 w-full"></div>
+            </div>
+
+            <button type="button" onclick="loginGoogle()" class="w-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2.5">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" class="w-4 h-4">
+                <span>Đăng nhập bằng tài khoản TDTU (Google)</span>
+            </button>
+
+            <p class="text-[11px] text-slate-400 text-center pt-2 border-t border-slate-100">
+                Hỗ trợ kỹ thuật: Khoa Công nghệ thông tin | Email: fit@tdtu.edu.vn
+            </p>
+        </div>
+
+        <!-- CARD 2: HIỆN RA KHI ĐÃ ĐĂNG NHẬP ĐÚNG ĐỂ CHỌN VÀO 1 TRONG 2 TRANG -->
+        <div id="portal-card" class="hidden w-full max-w-lg bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                    <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                        <i class="fa-solid fa-cloud-check mr-1"></i> Đã xác thực & Đồng bộ Cloud
+                    </span>
+                    <h2 class="text-lg font-extrabold text-slate-900 mt-2">Xin chào, <span id="logged-email" class="text-tdtu-blue"></span></h2>
+                    <p class="text-xs text-slate-500">Chọn phân hệ bạn muốn truy cập bên dưới:</p>
+                </div>
+                <button onclick="logoutUser()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl border border-rose-200 transition">
+                    <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Nút vào file Lộ trình CNTT -->
+                <a href="./lotrinh.html" class="group block p-5 rounded-2xl border-2 border-slate-200 hover:border-tdtu-blue bg-slate-50/50 hover:bg-blue-50/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-tdtu-blue text-white flex items-center justify-center text-lg mb-3 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <h3 class="font-bold text-sm text-slate-900">1. Lộ Trình CNTT & GPA</h3>
+                    <p class="text-xs text-slate-500 mt-1">Theo dõi môn học, tín chỉ và tính điểm trung bình tích lũy.</p>
+                </a>
+
+                <!-- Nút vào file ĐRL & Học bổng -->
+                <a href="./drl/index.html" class="group block p-5 rounded-2xl border-2 border-slate-200 hover:border-emerald-600 bg-slate-50/50 hover:bg-emerald-50/40 transition">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg mb-3 group-hover:scale-105 transition">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="font-bold text-sm text-slate-900">2. Điểm Rèn Luyện & HB</h3>
+                    <p class="text-xs text-slate-500 mt-1">Tính điểm rèn luyện 6 mục và dự báo khả năng nhận học bổng.</p>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+            signInWithPopup, GoogleAuthProvider, sendPasswordResetEmail,
+            onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        // DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        let isRegister = false;
+
+        // Kiểm tra nếu bị chuyển hướng từ trang con về (ví dụ ?redirect=drl/index.html)
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectTarget = urlParams.get('redirect');
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                if (redirectTarget) {
+                    window.location.replace(redirectTarget);
+                    return;
+                }
+                document.getElementById('login-card').classList.add('hidden');
+                document.getElementById('portal-card').classList.remove('hidden');
+                document.getElementById('logged-email').textContent = user.email;
+            } else {
+                document.getElementById('login-card').classList.remove('hidden');
+                document.getElementById('portal-card').classList.add('hidden');
+            }
+        });
+
+        window.switchMode = () => {
+            isRegister = !isRegister;
+            document.getElementById('auth-title').textContent = isRegister ? 'Đăng Ký Tài Khoản' : 'Đăng Nhập Hệ Thống';
+            document.getElementById('submit-text').textContent = isRegister ? 'Tạo Tài Khoản' : 'Đăng Nhập';
+            document.getElementById('switch-label').textContent = isRegister ? 'Đã có tài khoản?' : 'Chưa có tài khoản đồng bộ?';
+            document.getElementById('switch-btn').textContent = isRegister ? 'Đăng nhập ngay' : 'Đăng ký ngay';
+        };
+
+        window.togglePwd = () => {
+            const inp = document.getElementById('password-input');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        };
+
+        window.handleAuthSubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email-input').value.trim();
+            const pwd = document.getElementById('password-input').value;
+            const remember = document.getElementById('remember-check').checked;
+            const alertBox = document.getElementById('auth-alert');
+            alertBox.classList.add('hidden');
+
+            try {
+                await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+                if (isRegister) {
+                    await createUserWithEmailAndPassword(auth, email, pwd);
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pwd);
+                }
+            } catch (err) {
+                alertBox.textContent = 'Sai email hoặc mật khẩu (hoặc tài khoản chưa được tạo). Vui lòng kiểm tra lại!';
+                alertBox.classList.remove('hidden');
+            }
+        };
+
+        window.loginGoogle = async () => {
+            try {
+                await signInWithPopup(auth, new GoogleAuthProvider());
+            } catch (err) {
+                const alertBox = document.getElementById('auth-alert');
+                alertBox.textContent = 'Lỗi đăng nhập Google: ' + err.message;
+                alertBox.classList.remove('hidden');
+            }
+        };
+
+        window.resetPwd = async () => {
+            const email = document.getElementById('email-input').value.trim();
+            if (!email) return alert('Nhập Email vào ô phía trên trước khi bấm Quên mật khẩu.');
+            await sendPasswordResetEmail(auth, email);
+            alert('Đã gửi email khôi phục mật khẩu tới ' + email);
+        };
+
+        window.logoutUser = () => signOut(auth);
+    </script>
+</body>
+</html>
