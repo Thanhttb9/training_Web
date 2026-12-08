@@ -176,7 +176,7 @@
         
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        
 
         // Kiểm tra nếu bị chuyển hướng từ trang con về (ví dụ ?redirect=drl/index.html)
         const urlParams = new URLSearchParams(window.location.search);
