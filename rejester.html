@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản - TDTU CNTT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        tdtu: { blue: '#004A99', dark: '#003366', red: '#D9232E', accent: '#0072CE' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header đồng bộ với toàn hệ thống -->
+    <header class="bg-gradient-to-r from-tdtu-dark via-tdtu-blue to-tdtu-accent text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-tdtu-blue font-extrabold text-lg px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
+                    <span class="text-tdtu-red">TDT</span><span>U</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">Hệ Thống Quản Lý Học Tập, ĐRL & Học Bổng</h1>
+                    <p class="text-xs text-blue-100">Khoa Công nghệ thông tin • Chương trình Tiên tiến (2026–2027)</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khung Đăng Ký Tài Khoản -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 space-y-6">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Đăng Ký Tài Khoản</h2>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                            Tạo tài khoản mới để lưu trữ & đồng bộ dữ liệu trên cả MacBook và điện thoại.
+                        </p>
+                    </div>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                    QUY CHẾ TDTU
+                </span>
+            </div>
+
+            <!-- Hộp thông báo lỗi / thành công -->
+            <div id="reg-alert" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
+
+            <form onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label for="reg-email" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Địa chỉ Email đăng ký <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                            <i class="fa-regular fa-envelope"></i>
+                        </span>
+                        <input type="email" id="reg-email" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Mật khẩu (tối thiểu 6 ký tự) <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input type="password" id="reg-password" minlength="6" placeholder="Nhập mật khẩu mới" required
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-10 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        <button type="button" onclick="toggleVisibility('reg-password', 'eye-1')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i id="eye-1" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="reg-confirm" class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Xác nhận lại mật khẩu <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </span>
+                        <input type="password" id="reg-confirm" minlength="6" placeholder="Nhập lại mật khẩu phía trên" required
+                            class="w-full rounded-xl border border-slate-300 pl-10 pr-10 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        <button type="button" onclick="toggleVisibility('reg-confirm', 'eye-2')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i id="eye-2" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="reg-submit-btn" class="w-full bg-tdtu-blue hover:bg-tdtu-dark text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span id="reg-btn-text">Tạo Tài Khoản & Bắt Đầu</span>
+                </button>
+            </form>
+
+            <!-- Link quay lại trang đăng nhập index.html -->
+            <div class="text-center text-xs text-slate-600 pt-1">
+                <span>Đã có tài khoản đồng bộ?</span>
+                <a href="./index.html" class="font-bold text-tdtu-blue hover:underline ml-1">Đăng nhập ngay</a>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center pt-3 border-t border-slate-100">
+                Hỗ trợ kỹ thuật: Khoa Công nghệ thông tin | Email: fit@tdtu.edu.vn
+            </p>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            setPersistence, 
+            browserLocalPersistence 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBaoFEXeK5tEHCYvDAJGugWIdtKxkqendo",
+            authDomain: "tdtu-drl-sync.firebaseapp.com",
+            projectId: "tdtu-drl-sync",
+            storageBucket: "tdtu-drl-sync.firebasestorage.app",
+            messagingSenderId: "562738202016",
+            appId: "1:562738202016:web:b973defae7524671b1d0c5",
+            measurementId: "G-G42BPGQQK4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        window.toggleVisibility = (inputId, iconId) => {
+            const inp = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fa-regular fa-eye';
+            }
+        };
+
+        function showAlert(msg, isSuccess = false) {
+            const box = document.getElementById('reg-alert');
+            box.textContent = msg;
+            box.className = isSuccess
+                ? 'rounded-xl p-3 text-xs font-medium border bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'rounded-xl p-3 text-xs font-medium border bg-rose-50 text-rose-700 border-rose-200';
+            box.classList.remove('hidden');
+        }
+
+        window.handleRegister = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
+            const pwd = document.getElementById('reg-password').value;
+            const confirmPwd = document.getElementById('reg-confirm').value;
+            const btn = document.getElementById('reg-submit-btn');
+            const btnText = document.getElementById('reg-btn-text');
+
+            if (pwd !== confirmPwd) {
+                showAlert('Mật khẩu xác nhận không khớp. Vui lòng nhập lại!');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.classList.add('opacity-70');
+            btnText.textContent = 'Đang khởi tạo tài khoản...';
+
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pwd);
+                const user = userCredential.user;
+
+                // Khởi tạo sẵn document lưu trữ trên Firestore cho tài khoản mới
+                await setDoc(doc(db, 'tdtu_user_storage', user.uid), {
+                    email: user.email,
+                    storageData: {},
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+
+                showAlert('Đăng ký thành công! Đang chuyển vào hệ thống...', true);
+                setTimeout(() => {
+                    window.location.replace('./index.html');
+                }, 900);
+            } catch (err) {
+                console.error('Register Error:', err.code, err.message);
+                if (err.code === 'auth/email-already-in-use') {
+                    showAlert('Email này đã được đăng ký rồi! Hãy bấm "Đăng nhập ngay" bên dưới.');
+                } else if (err.code === 'auth/weak-password') {
+                    showAlert('Mật khẩu quá yếu (yêu cầu tối thiểu 6 ký tự).');
+                } else if (err.code === 'auth/invalid-email') {
+                    showAlert('Định dạng địa chỉ Email không hợp lệ.');
+                } else if (err.code === 'auth/operation-not-allowed') {
+                    showAlert('Lỗi cấu hình: Chưa bật Email/Password trên Firebase Authentication.');
+                } else {
+                    showAlert(`Không thể tạo tài khoản (${err.code}). Vui lòng kiểm tra lại!`);
+                }
+                btn.disabled = false;
+                btn.classList.remove('opacity-70');
+                btnText.textContent = 'Tạo Tài Khoản & Bắt Đầu';
+            }
+        };
+    </script>
+</body>
+</html>
