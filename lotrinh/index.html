@@ -1043,5 +1043,23 @@
 
         window.onload = initApp;
     </script>
+    <script>
+        (function enableInstantPageSwitch() {
+            document.addEventListener('click', async (e) => {
+                const link = e.target.closest('a[href]');
+                if (!link) return;
+                const href = link.getAttribute('href');
+                if (!href || href.startsWith('http') || href.startsWith('#')) return;
+        
+                // Chỉ áp dụng cho link nội bộ giữa lotrinh và drl
+                if (href.includes('drl') || href.includes('lotrinh')) {
+                    e.preventDefault();
+                    document.body.style.opacity = '0.85';
+                    document.body.style.transition = 'opacity 0.08s ease';
+                    window.location.href = link.href;
+                }
+            });
+        })();
+        </script>
 </body>
 </html>
