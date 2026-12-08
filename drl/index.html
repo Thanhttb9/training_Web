@@ -67,7 +67,7 @@
             <!-- Nút xóa tất cả dữ liệu về 0 -->
             <!-- Nút chuyển trang & xóa tất cả dữ liệu về 0 -->
             <div class="flex items-center gap-2">
-              <a href="../lotrinh/index.html" title="Quay về Lộ trình học tập & Tính GPA" ...>
+              <a href="../lotrinh/index.html" title="Quay về Lộ trình học tập & Tính GPA">
                 <i class="fa-solid fa-route"></i>
                     <span>Lộ trình CNTT</span>
                   </a>
@@ -491,9 +491,9 @@
         </div>
     </div>
 
-    <script>
+   <script>
         // =========================================================================
-        // 1. KHỞI TẠO TRẠNG THÁI TRỐNG HOÀN TOÀN (TẤT CẢ MỤC & TỔNG ĐIỂM = 0)
+        // 1. KHỞI TẠO TRẠNG THÁI & LẮNG NGHE ĐỒNG BỘ TỪ CLOUD (AUTH-GUARD.JS)
         // =========================================================================
         const STORAGE_KEY = 'tdtu_drl_clean_data_v6';
 
@@ -501,13 +501,7 @@
             gpa: '',
             compliancePoints: 0,
             isClassLeader: false,
-            activities: [],
-            baseTuition: 0,
-            prevBalance: 0,
-            engCertType: 'none',
-            engCertScore: '',
-            engDeductionCustom: 0,
-            engDeductionManuallyEdited: false
+            activities: []
         };
 
         let appState = loadState();
@@ -521,13 +515,7 @@
                         gpa: parsed.gpa !== undefined ? parsed.gpa : '',
                         compliancePoints: typeof parsed.compliancePoints === 'number' ? parsed.compliancePoints : 0,
                         isClassLeader: Boolean(parsed.isClassLeader),
-                        activities: Array.isArray(parsed.activities) ? parsed.activities : [],
-                        baseTuition: typeof parsed.baseTuition === 'number' ? parsed.baseTuition : 0,
-                        prevBalance: typeof parsed.prevBalance === 'number' ? parsed.prevBalance : 0,
-                        engCertType: parsed.engCertType || 'none',
-                        engCertScore: parsed.engCertScore !== undefined ? parsed.engCertScore : '',
-                        engDeductionCustom: typeof parsed.engDeductionCustom === 'number' ? parsed.engDeductionCustom : 0,
-                        engDeductionManuallyEdited: Boolean(parsed.engDeductionManuallyEdited)
+                        activities: Array.isArray(parsed.activities) ? parsed.activities : []
                     };
                 }
             } catch (e) {
@@ -544,23 +532,29 @@
             }
         }
 
+        // Tự động cập nhật giao diện ngay khi auth-guard.js tải xong dữ liệu từ Firebase Firestore
+        (function hookCloudSyncListener() {
+            const origSetItem = localStorage.setItem.bind(localStorage);
+            localStorage.setItem = function(key, value) {
+                origSetItem(key, value);
+                if (key === STORAGE_KEY) {
+                    const latest = loadState();
+                    if (JSON.stringify(latest) !== JSON.stringify(appState)) {
+                        appState = latest;
+                        renderAll(true);
+                    }
+                }
+            };
+        })();
+
         // =========================================================================
         // 2. BỘ PHÂN LOẠI HOẠT ĐỘNG TỰ ĐỘNG THEO QUY CHẾ TDTU
         // =========================================================================
-        let manualOverrides = {
-            category: false,
-            points: false,
-            checkin: false
-        };
+        let manualOverrides = { category: false, points: false, checkin: false };
         let lastDetectedSignature = '';
 
         function normalizeVietnameseText(str) {
-            return str
-                .toLowerCase()
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .replace(/đ/g, 'd')
-                .trim();
+            return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').trim();
         }
 
         function classifyActivityByName(rawName) {
@@ -568,16 +562,9 @@
             const ascii = normalizeVietnameseText(rawName);
 
             if (!name) {
-                return {
-                    category: 'II',
-                    points: 3,
-                    isCheckIn: true,
-                    matched: false,
-                    reason: 'Đang chờ nhập tên hoạt động...'
-                };
+                return { category: 'II', points: 3, isCheckIn: true, matched: false, reason: 'Đang chờ nhập tên hoạt động...' };
             }
 
-            // Nhóm 1: Mục VII - Điểm thưởng / Giải thưởng / Giấy khen
             if (/(giải\s*(nhất|nhì|ba|khuyến khích|kk)|huy chương|giấy khen|bằng khen|nhặt được của rơi|người tốt việc tốt|khen thưởng)/i.test(name) ||
                 /(giai\s*(nhat|nhi|ba|khuyen khich|kk)|huy chuong|giay khen|bang khen|nhat duoc cua roi|nguoi tot viec tot|khen thuong)/i.test(ascii)) {
                 const isUniversityLevel = /(cấp trường|cap truong|thành phố|thanh pho|quốc gia|quoc gia)/i.test(ascii);
@@ -586,12 +573,10 @@
                     points: isUniversityLevel ? 9 : 6,
                     isCheckIn: false,
                     matched: true,
-                    reason: `Nhận diện thành tích/giải thưởng → Tự động định vị Mục VII: Điểm thưởng (${isUniversityLevel ? '+9đ cấp Trường' : '+6đ cấp Khoa/Trung tâm'})`
+                    reason: `Nhận diện thành tích/giải thưởng → Mục VII: Điểm thưởng (${isUniversityLevel ? '+9đ cấp Trường' : '+6đ cấp Khoa/Trung tâm'})`
                 };
             }
 
-            // Nhóm 2: Mục IV - Hoạt động tương tác truyền thông online (Like, Live, Share bài viết, đổi avatar/frame...)
-            // Ưu tiên nhận diện trước Mục II để các bài chia sẻ truyền thông về hội thảo/cuộc thi vẫn tính vào Mục IV (+3đ/bài, không check-in)
             const isOnlineQuiz = /(trắc nghiệm|trac nghiem|google form|quiz|thi online|thi trực tuyến|thi truc tuyen)/i.test(ascii);
             const isSocialEngage = /(like\s*(va|&|-|\/)?\s*share|live\s*(va|&|-|\/)?\s*share|thich\s*(va|&|-|\/)?\s*chia\s*se|chia\s*se\s*bai|thich\s*bai|tuong\s*tac\s*bai|lan\s*toa\s*bai|repost|story|doi\s*avatar|khung\s*anh|frame|(^|\s)(like|live|share)(\s|$))/i.test(ascii);
             if (isSocialEngage && !isOnlineQuiz) {
@@ -600,123 +585,47 @@
                     points: 3,
                     isCheckIn: false,
                     matched: true,
-                    reason: 'Nhận diện tương tác truyền thông online (Like/Live/Share bài) → Tự động định vị Mục IV: Chính trị, Văn hóa, Phong trào (+3đ/bài, không check-in)'
+                    reason: 'Nhận diện tương tác truyền thông online (Like/Live/Share bài) → Mục IV (+3đ/bài, không check-in)'
                 };
             }
 
-            // Nhóm 3: Mục V - Tình nguyện, Hiến máu, Hỗ trợ Lễ tốt nghiệp, Quyên góp, Gây quỹ
             if (/(hiến máu|hien mau)/i.test(ascii)) {
-                return {
-                    category: 'V',
-                    points: 7,
-                    isCheckIn: true,
-                    matched: true,
-                    reason: 'Nhận diện Hiến máu nhân đạo → Tự động định vị Mục V: Cộng đồng & Tình nguyện (+7đ, có check-in)'
-                };
+                return { category: 'V', points: 7, isCheckIn: true, matched: true, reason: 'Nhận diện Hiến máu nhân đạo → Mục V (+7đ, có check-in)' };
             }
 
             if (/(gây quỹ|quyên góp|ủng hộ|tết đong đầy|trao gửi yêu thương|xuân yêu thương|mua vật phẩm|combo|gay quy|quyen gop|ung ho|tet dong day|trao gui yeu thuong|xuan yeu thuong|mua vat pham)/i.test(ascii)) {
-                return {
-                    category: 'V',
-                    points: 3,
-                    isCheckIn: false,
-                    matched: true,
-                    reason: 'Nhận diện quyên góp/gây quỹ → Tự động định vị Mục V: Cộng đồng & Tình nguyện (+3đ, không tính check-in)'
-                };
+                return { category: 'V', points: 3, isCheckIn: false, matched: true, reason: 'Nhận diện quyên góp/gây quỹ → Mục V (+3đ, không check-in)' };
             }
 
-            if (/(lễ tốt nghiệp|hỗ trợ|tình nguyện|mùa hè xanh|xuân tình nguyện|tiếp sức mùa thi|chủ nhật xanh|cộng đồng|xã hội|bảo vệ môi trường thực tế|le tot nghiep|ho tro|tinh nguyen|mua he xanh|xuan tinh nguyen|tiep suc mua thi|chu nhat xanh|cong dong|xa hoi)/i.test(ascii)) {
+            if (/(lễ tốt nghiệp|hỗ trợ|tình nguyện|mùa hè xanh|xuân tình nguyện|tiếp sức mùa thi|chủ nhật xanh|cộng đồng|xã hội|le tot nghiep|ho tro|tinh nguyen|mua he xanh|xuan tinh nguyen|tiep suc mua thi|chu nhat xanh|cong dong|xa hoi)/i.test(ascii)) {
                 const pts = /lễ tốt nghiệp|chiến dịch|mùa hè xanh|le tot nghiep|chien dich|mua he xanh/i.test(ascii) ? 10 : 5;
-                return {
-                    category: 'V',
-                    points: pts,
-                    isCheckIn: true,
-                    matched: true,
-                    reason: `Nhận diện hoạt động tình nguyện/hỗ trợ → Tự động định vị Mục V: Cộng đồng, Xã hội, Tình nguyện (+${pts}đ, có check-in)`
-                };
+                return { category: 'V', points: pts, isCheckIn: true, matched: true, reason: `Nhận diện hoạt động tình nguyện/hỗ trợ → Mục V (+${pts}đ, có check-in)` };
             }
 
-            // Nhóm 3: Mục II - Học thuật, NCKH, Hội thảo, Workshop, Diễn giả công chúng
             if (/(diễn giả|dien gia|public speaker)/i.test(ascii)) {
-                return {
-                    category: 'II',
-                    points: 5,
-                    isCheckIn: true,
-                    matched: true,
-                    reason: 'Nhận diện từ khóa "Diễn giả" → Tự động định vị Mục II: Học tập & Chuyên môn (+5đ, có check-in)'
-                };
+                return { category: 'II', points: 5, isCheckIn: true, matched: true, reason: 'Nhận diện từ khóa "Diễn giả" → Mục II (+5đ, có check-in)' };
             }
 
-            if (/(giải mã|giai ma|trực tuyến|truc tuyen|online|trắc nghiệm|trac nghiem|google form|quiz)/i.test(ascii)) {
-                return {
-                    category: 'II',
-                    points: 3,
-                    isCheckIn: false,
-                    matched: true,
-                    reason: 'Nhận diện hoạt động học thuật trực tuyến → Tự động định vị Mục II: Học tập & Chuyên môn (+3đ, không check-in)'
-                };
+            if (isOnlineQuiz || /(giải mã|giai ma|trực tuyến|truc tuyen|online)/i.test(ascii)) {
+                return { category: 'II', points: 3, isCheckIn: false, matched: true, reason: 'Nhận diện hoạt động học thuật trực tuyến → Mục II (+3đ, không check-in)' };
             }
 
             if (/(workshop|hội thảo|hoi thao|tọa đàm|toa dam|triển lãm|trien lam|nghiên cứu khoa học|nghien cuu khoa hoc|nckh|web of science|học thuật|hoc thuat|lập trình|lap trinh|olympic|hackathon|chuyên đề học tập|chuyen de hoc tap|seminar)/i.test(ascii)) {
-                return {
-                    category: 'II',
-                    points: 3,
-                    isCheckIn: true,
-                    matched: true,
-                    reason: 'Nhận diện sự kiện học thuật/NCKH → Tự động định vị Mục II: Học tập & Chuyên môn (+3đ, có check-in)'
-                };
+                return { category: 'II', points: 3, isCheckIn: true, matched: true, reason: 'Nhận diện sự kiện học thuật/NCKH → Mục II (+3đ, có check-in)' };
             }
 
-            // Nhóm 4: Mục IV - Chính trị, Sinh hoạt công dân, Chào đón tân SV, Văn hóa, Thể thao
             if (/(sinh hoạt công dân|sinh hoat cong dan|chào đón tân|chao don tan|văn nghệ|van nghe|thể thao|the thao|hội thao|hoi thao|cổ vũ|co vu|chính trị|chinh tri|đoàn|doan|hội|hoi|đại hội|dai hoi|câu lạc bộ|cau lac bo|clb|ngày hội|ngay hoi|tự hào khóa|tu hao khoa|kiến tạo tương lai|kien tao tuong lai|kết nối đam mê|ket noi dam me)/i.test(ascii)) {
-                return {
-                    category: 'IV',
-                    points: 4,
-                    isCheckIn: true,
-                    matched: true,
-                    reason: 'Nhận diện hoạt động phong trào/chính trị/văn hóa → Tự động định vị Mục IV: Chính trị, Văn hóa, Phong trào (+4đ, có check-in)'
-                };
+                return { category: 'IV', points: 4, isCheckIn: true, matched: true, reason: 'Nhận diện hoạt động phong trào/chính trị/văn hóa → Mục IV (+4đ, có check-in)' };
             }
 
-            // Mặc định nếu chưa khớp từ khóa đặc thù
-            return {
-                category: 'II',
-                points: 3,
-                isCheckIn: true,
-                matched: false,
-                reason: 'Chưa khớp từ khóa đặc thù — đề xuất mặc định Mục II (bạn có thể chọn lại mục bất kỳ bên dưới)'
-            };
-        }
-
-        function highlightAutoUpdatedFields(catChanged, ptsChanged, chkChanged) {
-            const catEl = document.getElementById('act-category');
-            const ptsEl = document.getElementById('act-points');
-            const chkWrap = document.getElementById('act-checkin-wrapper');
-
-            if (catChanged) {
-                catEl.classList.add('ring-2', 'ring-tdtu-blue', 'bg-blue-50/70', 'border-tdtu-blue');
-                setTimeout(() => {
-                    catEl.classList.remove('ring-2', 'ring-tdtu-blue', 'bg-blue-50/70', 'border-tdtu-blue');
-                }, 650);
-            }
-            if (ptsChanged) {
-                ptsEl.classList.add('ring-2', 'ring-tdtu-blue', 'bg-blue-50/70', 'border-tdtu-blue');
-                setTimeout(() => {
-                    ptsEl.classList.remove('ring-2', 'ring-tdtu-blue', 'bg-blue-50/70', 'border-tdtu-blue');
-                }, 650);
-            }
-            if (chkChanged) {
-                chkWrap.classList.add('ring-2', 'ring-indigo-400', 'bg-indigo-50/70', 'border-indigo-400');
-                setTimeout(() => {
-                    chkWrap.classList.remove('ring-2', 'ring-indigo-400', 'bg-indigo-50/70', 'border-indigo-400');
-                }, 650);
-            }
+            return { category: 'II', points: 3, isCheckIn: true, matched: false, reason: 'Chưa khớp từ khóa đặc thù — đề xuất mặc định Mục II' };
         }
 
         function syncClassificationModeBadge() {
             const hasAnyOverride = manualOverrides.category || manualOverrides.points || manualOverrides.checkin;
             const modePill = document.getElementById('classification-mode-pill');
             const reautoBtn = document.getElementById('btn-reauto-detect');
+            if (!modePill || !reautoBtn) return;
 
             if (hasAnyOverride) {
                 modePill.textContent = 'Đã chọn thủ công';
@@ -737,9 +646,7 @@
         function forceAutoClassify() {
             manualOverrides = { category: false, points: false, checkin: false };
             lastDetectedSignature = '';
-            const val = document.getElementById('act-name').value;
-            analyzeActivityInput(val, true);
-            showToast('Đã khôi phục phân loại tự động theo tên hoạt động.', 'info');
+            analyzeActivityInput(document.getElementById('act-name').value, true);
         }
 
         function analyzeActivityInput(val, forceApply = false) {
@@ -750,7 +657,6 @@
                 clearBtn.classList.remove('hidden');
             } else {
                 clearBtn.classList.add('hidden');
-                // Khi xóa sạch ô nhập tên hoạt động, mở khóa lại chế độ tự động nhận diện
                 manualOverrides = { category: false, points: false, checkin: false };
                 lastDetectedSignature = '';
             }
@@ -760,36 +666,9 @@
             const ptsEl = document.getElementById('act-points');
             const chkEl = document.getElementById('act-checkin');
 
-            let catChanged = false;
-            let ptsChanged = false;
-            let chkChanged = false;
-
-            if (!manualOverrides.category || forceApply) {
-                if (catEl.value !== result.category) {
-                    catEl.value = result.category;
-                    catChanged = true;
-                }
-            }
-
-            if (!manualOverrides.points || forceApply) {
-                if (parseInt(ptsEl.value, 10) !== result.points) {
-                    ptsEl.value = result.points;
-                    ptsChanged = true;
-                }
-            }
-
-            if (!manualOverrides.checkin || forceApply) {
-                if (chkEl.checked !== result.isCheckIn) {
-                    chkEl.checked = result.isCheckIn;
-                    chkChanged = true;
-                }
-            }
-
-            const sig = `${result.category}|${result.points}|${result.isCheckIn}`;
-            if (trimmed.length > 0 && (catChanged || ptsChanged || chkChanged) && sig !== lastDetectedSignature) {
-                highlightAutoUpdatedFields(catChanged, ptsChanged, chkChanged);
-                lastDetectedSignature = sig;
-            }
+            if (!manualOverrides.category || forceApply) catEl.value = result.category;
+            if (!manualOverrides.points || forceApply) ptsEl.value = result.points;
+            if (!manualOverrides.checkin || forceApply) chkEl.checked = result.isCheckIn;
 
             document.getElementById('ai-reason-tag').textContent = result.reason;
             syncClassificationModeBadge();
@@ -813,15 +692,8 @@
             input.focus();
         }
 
-        function clearInputName() {
-            const input = document.getElementById('act-name');
-            input.value = '';
-            analyzeActivityInput('');
-            input.focus();
-        }
-
         // =========================================================================
-        // 3. THÊM / XÓA HOẠT ĐỘNG & CẬP NHẬT GPA TỰ ĐỘNG REAL-TIME
+        // 3. THÊM / XÓA HOẠT ĐỘNG & CẬP NHẬT REAL-TIME
         // =========================================================================
         function handleAddActivity(e) {
             e.preventDefault();
@@ -852,9 +724,7 @@
             appState.activities = appState.activities.filter(a => a.id !== id);
             saveState();
             renderAll();
-            if (target) {
-                showToast(`Đã xóa "${target.name}"`, 'info');
-            }
+            if (target) showToast(`Đã xóa "${target.name}"`, 'info');
         }
 
         function toggleActivityCheckIn(id) {
@@ -878,39 +748,28 @@
             recalculateAll();
         }
 
-        // Quy đổi GPA sang điểm Mục II theo khung quy chế TDTU
         function getGpaPoints(gpaVal) {
             const gpa = parseFloat(gpaVal);
             if (isNaN(gpa) || gpaVal === '' || gpa < 5.0) {
                 return { points: 0, label: 'Dưới 5.00 hoặc chưa nhập (+0đ vào Mục II)' };
             }
-            if (gpa >= 9.0) {
-                return { points: 10, label: 'Học lực Xuất sắc (≥ 9.00) → Tự động +10đ Mục II' };
-            }
-            if (gpa >= 8.0) {
-                return { points: 8, label: 'Học lực Giỏi (8.00 – 8.99) → Tự động +8đ Mục II' };
-            }
-            if (gpa >= 7.0) {
-                return { points: 6, label: 'Học lực Khá (7.00 – 7.99) → Tự động +6đ Mục II' };
-            }
-            if (gpa >= 6.5) {
-                return { points: 4, label: 'Trung bình khá (6.50 – 6.99) → Tự động +4đ Mục II' };
-            }
+            if (gpa >= 9.0) return { points: 10, label: 'Học lực Xuất sắc (≥ 9.00) → Tự động +10đ Mục II' };
+            if (gpa >= 8.0) return { points: 8, label: 'Học lực Giỏi (8.00 – 8.99) → Tự động +8đ Mục II' };
+            if (gpa >= 7.0) return { points: 6, label: 'Học lực Khá (7.00 – 7.99) → Tự động +6đ Mục II' };
+            if (gpa >= 6.5) return { points: 4, label: 'Trung bình khá (6.50 – 6.99) → Tự động +4đ Mục II' };
             return { points: 2, label: 'Trung bình (5.00 – 6.49) → Tự động +2đ Mục II' };
         }
 
         // =========================================================================
         // 4. TÍNH TOÁN TỔNG HỢP ĐIỂM RÈN LUYỆN & XẾP LOẠI
         // =========================================================================
-        function recalculateAll() {
+        function recalculateAll(skipSave = false) {
             appState.isClassLeader = document.getElementById('is-class-leader').checked;
-            saveState();
+            if (!skipSave) saveState();
 
-            // 1. Tính điểm Mục II (Tự động quy đổi GPA + Hoạt động học thuật, trần 20đ)
+            // Mục II
             const gpaInfo = getGpaPoints(appState.gpa);
-            const actII_raw = appState.activities
-                .filter(a => a.category === 'II')
-                .reduce((sum, a) => sum + a.points, 0);
+            const actII_raw = appState.activities.filter(a => a.category === 'II').reduce((sum, a) => sum + a.points, 0);
             const rawII = gpaInfo.points + actII_raw;
             const finalII = Math.min(20, rawII);
 
@@ -921,38 +780,28 @@
                 ? 'bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap'
                 : 'bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl whitespace-nowrap';
 
-            // Cập nhật dòng hiển thị rõ điểm quy đổi tự động từ GPA ngay trong thẻ Mục II
-            document.getElementById('gpa-auto-line').innerHTML = `
-                <i class="fa-solid fa-bolt"></i>
-                <span>Điểm tự động từ GPA: +${gpaInfo.points}đ</span>
-            `;
-            document.getElementById('gpa-activity-breakdown').textContent =
-                `Hoạt động học thuật: +${actII_raw}đ • Tổng Mục II: ${finalII}/20đ`;
-
+            document.getElementById('gpa-auto-line').innerHTML = `<i class="fa-solid fa-bolt"></i><span>Điểm tự động từ GPA: +${gpaInfo.points}đ</span>`;
+            document.getElementById('gpa-activity-breakdown').textContent = `Hoạt động học thuật: +${actII_raw}đ • Tổng Mục II: ${finalII}/20đ`;
             document.getElementById('score-badge-II').textContent = `${finalII} / 20 đ`;
             document.getElementById('raw-note-II').textContent = rawII > 20 ? `(Tích lũy ${rawII}đ, chốt trần 20đ)` : '';
 
-            // 2. Mục III (Chấp hành nội quy)
+            // Mục III
             const finalIII = Math.min(20, Math.max(0, appState.compliancePoints));
             document.getElementById('score-badge-III').textContent = `${finalIII} / 20 đ`;
 
-            // 3. Mục IV (Chính trị, Văn hóa, Phong trào - trần 20đ)
-            const rawIV = appState.activities
-                .filter(a => a.category === 'IV')
-                .reduce((sum, a) => sum + a.points, 0);
+            // Mục IV
+            const rawIV = appState.activities.filter(a => a.category === 'IV').reduce((sum, a) => sum + a.points, 0);
             const finalIV = Math.min(20, rawIV);
             document.getElementById('score-badge-IV').textContent = `${finalIV} / 20 đ`;
             document.getElementById('raw-note-IV').textContent = rawIV > 20 ? `(Tích lũy ${rawIV}đ, chốt trần 20đ)` : '';
 
-            // 4. Mục V (Cộng đồng, Tình nguyện, Gây quỹ - trần 20đ)
-            const rawV = appState.activities
-                .filter(a => a.category === 'V')
-                .reduce((sum, a) => sum + a.points, 0);
+            // Mục V
+            const rawV = appState.activities.filter(a => a.category === 'V').reduce((sum, a) => sum + a.points, 0);
             const finalV = Math.min(20, rawV);
             document.getElementById('score-badge-V').textContent = `${finalV} / 20 đ`;
             document.getElementById('raw-note-V').textContent = rawV > 20 ? `(Tích lũy ${rawV}đ, chốt trần 20đ)` : '';
 
-            // 5. Mục VI (Tự động đếm hoạt động trực tiếp có Check-in)
+            // Mục VI
             const checkInCount = appState.activities.filter(a => a.isCheckIn).length;
             let checkInPoints = 0;
             let tierText = 'Chưa đạt mốc 7 buổi (0đ)';
@@ -978,25 +827,18 @@
             const tierBadgeEl = document.getElementById('checkin-tier-badge');
             tierBadgeEl.textContent = tierText;
             tierBadgeEl.className = tierClass;
+            document.getElementById('checkin-progress-bar').style.width = `${Math.min(100, (checkInCount / 10) * 100)}%`;
 
-            const progressPct = Math.min(100, (checkInCount / 10) * 100);
-            document.getElementById('checkin-progress-bar').style.width = `${progressPct}%`;
-
-            // 6. Mục VII (Điểm thưởng - trần 20đ)
-            const rawVII = appState.activities
-                .filter(a => a.category === 'VII')
-                .reduce((sum, a) => sum + a.points, 0);
+            // Mục VII
+            const rawVII = appState.activities.filter(a => a.category === 'VII').reduce((sum, a) => sum + a.points, 0);
             const finalVII = Math.min(20, rawVII);
             document.getElementById('score-badge-VII').textContent = `${finalVII} / 20 đ`;
 
-            // 7. TỔNG ĐIỂM RÈN LUYỆN (Giới hạn tối đa 100đ)
-            const rawTotal = finalII + finalIII + finalIV + finalV + finalVI + finalVII;
-            const totalDRL = Math.min(100, rawTotal);
-
+            // Tổng điểm ĐRL
+            const totalDRL = Math.min(100, finalII + finalIII + finalIV + finalV + finalVI + finalVII);
             document.getElementById('total-drl-display').textContent = totalDRL;
             document.getElementById('total-drl-bar').style.width = `${totalDRL}%`;
 
-            // Cập nhật bảng tóm tắt từng mục
             document.getElementById('sum-II').textContent = `${finalII} đ`;
             document.getElementById('sum-III').textContent = `${finalIII} đ`;
             document.getElementById('sum-IV').textContent = `${finalIV} đ`;
@@ -1005,7 +847,6 @@
             document.getElementById('sum-VI').textContent = `+${finalVI} đ`;
             document.getElementById('sum-VII').textContent = `+${finalVII} đ`;
 
-            // Xếp loại ĐRL
             const rankBadge = document.getElementById('drl-rank-badge');
             const totalBar = document.getElementById('total-drl-bar');
 
@@ -1031,315 +872,81 @@
                 totalBar.className = 'bg-rose-400 h-full rounded-full transition-all duration-300';
             }
 
-            // Cập nhật hộp gợi ý tối ưu điểm
             updateAdviceBox(totalDRL, finalII, finalIII, finalIV, finalV, checkInCount);
 
-            // Tự động xét Khả năng nhận Học bổng TDTU dựa trên GPA & Tổng ĐRL
             const numericGPA = parseFloat(appState.gpa);
             const cleanGPA = isNaN(numericGPA) ? 0 : numericGPA;
-            updateScholarshipForecast(cleanGPA, totalDRL);
-            updateTuitionCalculator(cleanGPA, totalDRL);
+            updateScholarshipPillSafe(cleanGPA, totalDRL);
         }
 
         function updateAdviceBox(totalDRL, fII, fIII, fIV, fV, checkInCount) {
             const box = document.getElementById('drl-advice-box');
+            if (!box) return;
             const tips = [];
 
             if (totalDRL === 0 && appState.activities.length === 0 && appState.gpa === '') {
-                box.innerHTML = `<i class="fa-solid fa-circle-info text-tdtu-blue mr-1"></i> Bảng tính đang ở mức <strong>0 điểm</strong>. Hãy nhập <strong>GPA</strong> (hệ thống tự cộng điểm vào Mục II), chọn mức <strong>Mục III</strong> và thêm các hoạt động đã tham gia để xét Học bổng.`;
+                box.innerHTML = `<i class="fa-solid fa-circle-info text-tdtu-blue mr-1"></i> Bảng tính đang ở mức <strong>0 điểm</strong>. Hãy nhập <strong>GPA</strong>, chọn mức <strong>Mục III</strong> và thêm hoạt động đã tham gia.`;
                 return;
             }
-
             if (fIII === 0) {
-                tips.push(`Mục III (Chấp hành nội quy) đang là <strong>0đ</strong> — nếu bạn không vi phạm nội quy, hãy chọn mức <strong>+20đ</strong> để cộng ngay vào tổng điểm.`);
+                tips.push(`Mục III đang là <strong>0đ</strong> — nếu không vi phạm nội quy, hãy chọn <strong>+20đ</strong> để cộng ngay vào tổng điểm.`);
             }
-
             if (totalDRL < 80) {
-                const need80 = 80 - totalDRL;
-                tips.push(`Bạn đang có <strong>${totalDRL} điểm</strong>, còn thiếu <strong>${need80} điểm</strong> để chạm mốc <strong>80đ (Loại Tốt)</strong> mở khóa Học bổng Loại Giỏi.`);
+                tips.push(`Bạn đang có <strong>${totalDRL} điểm</strong>, còn thiếu <strong>${80 - totalDRL} điểm</strong> để chạm mốc <strong>80đ (Loại Tốt)</strong>.`);
             } else if (totalDRL < 90) {
-                const need90 = 90 - totalDRL;
-                tips.push(`Đã đạt chuẩn <strong>Loại Tốt (${totalDRL}đ)</strong>! Chỉ cần thêm <strong>${need90} điểm</strong> nữa là chạm mốc <strong>90đ (Xuất sắc)</strong>.`);
+                tips.push(`Đã đạt chuẩn <strong>Loại Tốt (${totalDRL}đ)</strong>! Thêm <strong>${90 - totalDRL} điểm</strong> nữa sẽ chạm mốc <strong>90đ (Xuất sắc)</strong>.`);
             } else {
-                tips.push(`Chúc mừng! Bạn đã đạt ngưỡng <strong>Xuất sắc (${totalDRL}đ)</strong> — mức ưu tiên cao nhất về rèn luyện tại TDTU.`);
+                tips.push(`Chúc mừng! Bạn đã đạt ngưỡng <strong>Xuất sắc (${totalDRL}đ)</strong>.`);
             }
-
-            if (checkInCount >= 7 && checkInCount < 10) {
-                tips.push(`Bạn có <strong>${checkInCount} buổi check-in</strong>; đi thêm <strong>${10 - checkInCount} buổi trực tiếp</strong> sẽ nâng Mục VI từ 8đ lên 10đ (+2đ).`);
-            }
-
-            if (fV < 20 && totalDRL < 90 && totalDRL > 0) {
-                tips.push(`Mục V còn trống <strong>${20 - fV}đ</strong> (có thể bổ sung hoạt động tình nguyện, hiến máu hoặc gây quỹ).`);
-            }
-
             box.innerHTML = `<i class="fa-solid fa-circle-info text-tdtu-blue mr-1"></i> ` + tips.join(' ');
         }
 
-        // =========================================================================
-        // 5. ĐÁNH GIÁ KHẢ NĂNG NHẬN HỌC BỔNG TDTU (TỰ ĐỘNG THEO GPA & TỔNG ĐRL)
-        // =========================================================================
-        function updateScholarshipForecast(gpa, drl) {
-            const card = document.getElementById('scholarship-result-card');
-            const badge = document.getElementById('scholarship-tier-badge');
+        function updateScholarshipPillSafe(gpa, drl) {
             const probPill = document.getElementById('scholarship-prob-pill');
-            const likelihoodLabel = document.getElementById('scholarship-likelihood-label');
-            const probBar = document.getElementById('scholarship-prob-bar');
-            const desc = document.getElementById('scholarship-desc');
-
-            const pairSummary = document.getElementById('scholarship-pair-summary');
-            const supportLevel = document.getElementById('scholarship-support-level');
-            const tieBreakerStatus = document.getElementById('tie-breaker-status');
-            const yearlyAwardStatus = document.getElementById('yearly-award-status');
-            const actionText = document.getElementById('scholarship-action-text');
-
-            const hasGPA = appState.gpa !== '' && !isNaN(parseFloat(appState.gpa)) && gpa > 0;
-            pairSummary.textContent = `GPA: ${hasGPA ? gpa.toFixed(2) : '--'} | ĐRL: ${drl}đ`;
-
-            // Trường hợp chưa nhập đủ điều kiện sàn (GPA < 7.0 hoặc ĐRL < 65)
-            if (!hasGPA || gpa < 7.0 || drl < 65) {
-                card.className = 'rounded-xl p-4 bg-rose-50/80 border border-rose-200 space-y-3';
-                badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 text-white';
-                badge.textContent = 'CHƯA ĐỦ ĐIỀU KIỆN';
-
+            if (!probPill) return;
+            if (!gpa || gpa < 7.0 || drl < 65) {
                 probPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200';
-                probPill.textContent = '0% Khả năng';
-
-                likelihoodLabel.textContent = 'Chưa đạt ngưỡng sàn xét tuyển';
-                likelihoodLabel.className = 'font-bold text-rose-700';
-                probBar.style.width = '0%';
-                probBar.className = 'bg-rose-500 h-full rounded-full transition-all duration-300';
-
-                if (!hasGPA) {
-                    desc.textContent = 'Bạn chưa nhập điểm GPA. Cần đạt tối thiểu GPA ≥ 7.00 và ĐRL ≥ 65 điểm (không rớt môn nào trong kỳ) để hệ thống xét Học bổng KKHT.';
-                } else if (gpa < 7.0 && drl < 65) {
-                    desc.textContent = `Hiện tại cả GPA (${gpa.toFixed(2)} < 7.00) và ĐRL (${drl}đ < 65đ) đều chưa chạm ngưỡng sàn của Học bổng Loại Khá.`;
-                } else if (gpa < 7.0) {
-                    desc.textContent = `ĐRL đã đạt ${drl} điểm (đủ chuẩn), nhưng GPA (${gpa.toFixed(2)}) đang thiếu ${(7.0 - gpa).toFixed(2)} điểm để mở khóa khung Học bổng Loại Khá.`;
-                } else {
-                    desc.textContent = `GPA đã đạt ${gpa.toFixed(2)} (đủ chuẩn), nhưng ĐRL (${drl}đ) đang thiếu ${65 - drl} điểm để mở khóa khung Học bổng Loại Khá.`;
-                }
-
-                supportLevel.textContent = '0% (Chưa mở khóa)';
-                supportLevel.className = 'font-bold text-rose-600 text-right';
-
-                tieBreakerStatus.textContent = 'Chưa kích hoạt';
-                tieBreakerStatus.className = 'font-semibold text-slate-500 text-right';
-
-                yearlyAwardStatus.textContent = 'Chưa đạt ngưỡng năm học';
-                yearlyAwardStatus.className = 'font-semibold text-slate-500 text-right';
-
-                if (gpa >= 8.0 && drl < 65) {
-                    actionText.innerHTML = `<strong>Ưu tiên số 1:</strong> Bạn đã có GPA Giỏi (${gpa.toFixed(2)}). Hãy chọn mức Mục III (+20đ) và bổ sung hoạt động để kéo ĐRL lên <strong>80+ điểm</strong> — bạn sẽ mở khóa ngay khung <strong>Học bổng Loại Giỏi</strong>.`;
-                } else {
-                    actionText.innerHTML = `<strong>Điều kiện cần:</strong> Không rớt môn nào lần thi đầu tiên, đạt <strong>GPA ≥ 7.00</strong> và <strong>ĐRL ≥ 65 điểm</strong> (mục tiêu tối ưu nhất là GPA ≥ 8.00 & ĐRL ≥ 80đ).`;
-                }
-                return;
-            }
-
-            // 1. KHUNG LOẠI XUẤT SẮC (GPA >= 9.0 VÀ ĐRL >= 90)
-            if (gpa >= 9.0 && drl >= 90) {
-                const prob = Math.min(99, Math.round(92 + (gpa - 9.0) * 7));
-                card.className = 'rounded-xl p-4 bg-amber-50 border border-amber-300 space-y-3';
-                badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950';
-                badge.textContent = 'LOẠI XUẤT SẮC';
-
+                probPill.textContent = 'Chưa đủ điều kiện';
+            } else if (gpa >= 9.0 && drl >= 90) {
                 probPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300';
-                probPill.textContent = `${prob}% Rất cao`;
-
-                likelihoodLabel.textContent = 'Gần như chắc chắn trúng tuyển top đầu';
-                likelihoodLabel.className = 'font-bold text-amber-800';
-                probBar.style.width = `${prob}%`;
-                probBar.className = 'bg-amber-500 h-full rounded-full transition-all duration-300';
-
-                desc.className = 'text-xs text-amber-950 leading-relaxed';
-                desc.textContent = `GPA ${gpa.toFixed(2)} (Xuất sắc) kết hợp ĐRL ${drl} điểm (Xuất sắc) đưa bạn vào nhóm ứng viên dẫn đầu bảng xếp hạng học bổng của Khoa CNTT.`;
-
-                supportLevel.textContent = 'Mức Loại Xuất sắc (100% – 120% học phí)';
-                supportLevel.className = 'font-extrabold text-amber-800 text-right';
-
-                tieBreakerStatus.textContent = 'Ưu tiên tối đa (ĐRL ≥ 90 Xuất sắc)';
-                tieBreakerStatus.className = 'font-semibold text-amber-800 text-right';
-
-                yearlyAwardStatus.textContent = 'Đủ chuẩn HB Năm 15 triệu + SV 5 tốt';
-                yearlyAwardStatus.className = 'font-semibold text-emerald-700 text-right';
-
-                actionText.innerHTML = `<strong>Giữ vững phong độ:</strong> Đảm bảo tất cả các môn thi lần đầu đạt ≥ 5.0 và đối chiếu đủ mã check-in ĐRL trước <strong>15/12/2026</strong>.`;
-                return;
-            }
-
-            // 2. KHUNG LOẠI GIỎI (GPA >= 8.0 VÀ ĐRL >= 80)
-            if (gpa >= 8.0 && drl >= 80) {
-                let prob = 72;
-                let tierNote = 'Khả năng cao';
-                let boundaryNote = '';
-
-                if (gpa >= 8.6) {
-                    prob = 94;
-                    tierNote = 'Rất cao (Top đầu nhóm Giỏi)';
-                    boundaryNote = `GPA ${gpa.toFixed(2)} tạo khoảng cách rất an toàn, sáng cửa nhận mức trần 100% học phí.`;
-                } else if (gpa >= 8.3) {
-                    prob = 86;
-                    tierNote = 'Khả năng cao (Vững suất Giỏi)';
-                    boundaryNote = `GPA ${gpa.toFixed(2)} vượt xa vạch sàn 8.00, ít rủi ro bị đẩy xuống khung Khá khi xét từ trên xuống.`;
-                } else if (gpa >= 8.05) {
-                    prob = 76;
-                    tierNote = 'Khá cao (Cạnh tranh trong nhóm Giỏi)';
-                    boundaryNote = `GPA ${gpa.toFixed(2)} đã qua ngưỡng Giỏi, thứ hạng nhận mức 70% hay 100% phụ thuộc vào mặt bằng điểm Khoa kỳ này.`;
-                } else {
-                    prob = 65;
-                    tierNote = 'Đủ điều kiện (Sát ngưỡng 8.00)';
-                    boundaryNote = `GPA đứng sát vạch 8.00 nên sẽ xếp sau các bạn 8.01+ khi lọc quỹ Giỏi (trường hợp hết chỉ tiêu Giỏi sẽ chuyển sang nhận mức Loại Khá).`;
-                }
-
-                if (drl >= 90) prob = Math.min(97, prob + 3);
-
-                card.className = 'rounded-xl p-4 bg-emerald-50 border border-emerald-200 space-y-3';
-                badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-600 text-white';
-                badge.textContent = 'LOẠI GIỎI';
-
+                probPill.textContent = 'HB Xuất sắc (100%–120%)';
+            } else if (gpa >= 8.0 && drl >= 80) {
                 probPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300';
-                probPill.textContent = `${prob}% ${gpa >= 8.3 ? 'Khả năng cao' : 'Đạt chuẩn Giỏi'}`;
-
-                likelihoodLabel.textContent = tierNote;
-                likelihoodLabel.className = 'font-bold text-emerald-800';
-                probBar.style.width = `${prob}%`;
-                probBar.className = 'bg-emerald-600 h-full rounded-full transition-all duration-300';
-
-                desc.className = 'text-xs text-emerald-950 leading-relaxed';
-                desc.textContent = `Mở khóa khung Học bổng Loại Giỏi (GPA ${gpa.toFixed(2)} + ĐRL ${drl}đ). ${boundaryNote}`;
-
-                supportLevel.textContent = 'Mức Loại Giỏi (70% – 100% học phí)';
-                supportLevel.className = 'font-extrabold text-emerald-700 text-right';
-
-                if (drl >= 90) {
-                    tieBreakerStatus.textContent = 'Rất mạnh (ĐRL ≥ 90 Xuất sắc)';
-                    tieBreakerStatus.className = 'font-semibold text-emerald-700 text-right';
-                    yearlyAwardStatus.textContent = 'Đủ chuẩn HB Năm 12 triệu + SV 5 tốt';
-                    yearlyAwardStatus.className = 'font-semibold text-emerald-700 text-right';
-                } else {
-                    tieBreakerStatus.textContent = `Tốt (${drl}đ — còn ${90 - drl}đ tới mốc 90)`;
-                    tieBreakerStatus.className = 'font-semibold text-tdtu-blue text-right';
-                    yearlyAwardStatus.textContent = 'Đủ chuẩn HB Năm học 10 triệu đồng';
-                    yearlyAwardStatus.className = 'font-semibold text-emerald-700 text-right';
-                }
-
-                if (gpa >= 9.0 && drl < 90) {
-                    actionText.innerHTML = `<strong>Cơ hội bứt phá lên Xuất sắc:</strong> GPA của bạn đã đạt Xuất sắc (${gpa.toFixed(2)})! Chỉ cần cộng thêm <strong>${90 - drl} điểm ĐRL</strong> nữa là bạn mở khóa khung <strong>Loại Xuất sắc</strong>.`;
-                } else if (drl < 90) {
-                    actionText.innerHTML = `<strong>Mẹo tối ưu thêm:</strong> Nếu nhích thêm <strong>${90 - drl} điểm ĐRL</strong> lên mốc 90 (Xuất sắc), bạn sẽ được ưu tiên phá băng khi bằng GPA và nâng gói Học bổng Năm học từ 10 triệu lên <strong>12 triệu đồng/năm</strong>.`;
-                } else {
-                    actionText.innerHTML = `<strong>Lợi thế tối ưu:</strong> Bạn đã khóa chặt ĐRL Xuất sắc (${drl}đ). Hãy tập trung ôn thi cuối kỳ để đẩy GPA lên cao nhất có thể nhằm giành suất trần 100% học phí.`;
-                }
-                return;
-            }
-
-            // 3. KHUNG LOẠI KHÁ (GPA >= 7.0 VÀ ĐRL >= 65)
-            let prob = 60;
-            let tierNote = 'Khả năng trung bình – khá';
-            let bottleneckDesc = '';
-
-            if (gpa >= 8.0 && drl < 80) {
-                prob = 74;
-                tierNote = 'Cao trong nhóm Khá (Đang nghẽn ở ĐRL)';
-                bottleneckDesc = `GPA của bạn đã đạt Loại Giỏi (${gpa.toFixed(2)}), nhưng do ĐRL (${drl}đ) chưa chạm mốc 80 nên hệ thống xét theo tiêu chí thấp hơn ở khung Loại Khá.`;
-            } else if (gpa >= 7.75) {
-                prob = 78;
-                tierNote = 'Khả năng cao (Top đầu nhóm Khá)';
-                bottleneckDesc = `GPA ${gpa.toFixed(2)} nằm ở nhóm điểm cao nhất trong khung Khá (7.00 – 7.99), rất sáng cửa nhận suất học bổng Loại Khá.`;
-            } else if (gpa >= 7.4) {
-                prob = 62;
-                tierNote = 'Khả năng khá (Cạnh tranh quỹ Khoa)';
-                bottleneckDesc = `GPA ${gpa.toFixed(2)} + ĐRL ${drl}đ đủ điều kiện xét Học bổng Loại Khá, mức độ trúng tuyển phụ thuộc vào chỉ tiêu quỹ của Khoa.`;
+                probPill.textContent = 'HB Loại Giỏi (70%–100%)';
             } else {
-                prob = 45;
-                tierNote = 'Khả năng trung bình (Sát ngưỡng 7.00)';
-                bottleneckDesc = `GPA ${gpa.toFixed(2)} mới vượt ngưỡng sàn 7.00 nên sẽ xếp sau các bạn có GPA 7.50 – 7.99 trong cùng khung Khá.`;
-            }
-
-            card.className = 'rounded-xl p-4 bg-sky-50 border border-sky-200 space-y-3';
-            badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-600 text-white';
-            badge.textContent = 'LOẠI KHÁ';
-
-            probPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-xl bg-sky-100 text-sky-800 border border-sky-300';
-            probPill.textContent = `${prob}% Khả năng`;
-
-            likelihoodLabel.textContent = tierNote;
-            likelihoodLabel.className = 'font-bold text-sky-800';
-            probBar.style.width = `${prob}%`;
-            probBar.className = 'bg-sky-600 h-full rounded-full transition-all duration-300';
-
-            desc.className = 'text-xs text-sky-950 leading-relaxed';
-            desc.textContent = bottleneckDesc;
-
-            supportLevel.textContent = 'Mức Loại Khá (50% – 70% học phí)';
-            supportLevel.className = 'font-extrabold text-sky-700 text-right';
-
-            tieBreakerStatus.textContent = drl >= 80 ? `Ưu thế cao trong nhóm Khá (${drl}đ)` : `Mức Khá (${drl}đ)`;
-            tieBreakerStatus.className = 'font-semibold text-slate-700 text-right';
-
-            yearlyAwardStatus.textContent = 'Cần kéo TB năm ≥ 8.0 & ĐRL ≥ 80';
-            yearlyAwardStatus.className = 'font-semibold text-slate-600 text-right';
-
-            if (gpa >= 8.0 && drl < 80) {
-                actionText.innerHTML = `<strong>Bước nhảy vọt gần nhất:</strong> Bạn chỉ thiếu đúng <strong>${80 - drl} điểm ĐRL</strong> để mở khóa <strong>Học bổng Loại Giỏi (70% – 100%)</strong>! Hãy kiểm tra lại Mục III hoặc thêm hoạt động trước 15/12/2026.`;
-            } else if (gpa < 8.0 && drl >= 80) {
-                actionText.innerHTML = `<strong>Bước nhảy vọt gần nhất:</strong> ĐRL của bạn đã đạt chuẩn Tốt (${drl}đ). Chỉ cần nhích thêm <strong>${(8.0 - gpa).toFixed(2)} điểm GPA</strong> lên mốc 8.00 trong kỳ thi cuối kỳ là bạn sẽ nhảy bậc lên <strong>Học bổng Loại Giỏi</strong>.`;
-            } else {
-                actionText.innerHTML = `<strong>Lộ trình nâng bậc:</strong> Để lên khung <strong>Loại Giỏi (70% – 100%)</strong>, bạn cần đồng thời nâng thêm <strong>${(8.0 - gpa).toFixed(2)} điểm GPA</strong> (lên 8.00) và <strong>${80 - drl} điểm ĐRL</strong> (lên 80đ).`;
+                probPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-xl bg-sky-100 text-sky-800 border border-sky-300';
+                probPill.textContent = 'HB Loại Khá (50%–70%)';
             }
         }
 
-        
         // =========================================================================
-        // 6. HIỂN THỊ DANH SÁCH HOẠT ĐỘNG TỪNG MỤC & TIỆN ÍCH UI
+        // 5. HIỂN THỊ DANH SÁCH & TIỆN ÍCH UI
         // =========================================================================
         function renderActivityLists() {
             const categories = ['II', 'IV', 'V', 'VII'];
-
             categories.forEach(cat => {
                 const container = document.getElementById(`list-${cat}`);
+                if (!container) return;
                 const items = appState.activities.filter(a => a.category === cat);
 
                 if (items.length === 0) {
-                    container.innerHTML = `
-                        <div class="py-5 text-center text-xs text-slate-400 italic">
-                            Chưa có hoạt động nào trong mục này (0 điểm).
-                        </div>
-                    `;
+                    container.innerHTML = `<div class="py-5 text-center text-xs text-slate-400 italic">Chưa có hoạt động nào trong mục này (0 điểm).</div>`;
                     return;
                 }
 
                 container.innerHTML = items.map(item => `
                     <div class="py-3 flex items-center justify-between gap-3 group hover:bg-slate-50/80 px-2 rounded-xl transition">
                         <div class="min-w-0 flex-1">
-                            <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(item.name)}">
-                                ${escapeHtml(item.name)}
-                            </p>
+                            <p class="text-xs font-semibold text-slate-800 truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-1">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-tdtu-blue border border-blue-200/70">
-                                    +${item.points} điểm
-                                </span>
-                                <button 
-                                    type="button"
-                                    onclick="toggleActivityCheckIn('${item.id}')"
-                                    title="Nhấn để chuyển đổi trạng thái Check-in trực tiếp"
-                                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition cursor-pointer ${
-                                        item.isCheckIn 
-                                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100' 
-                                        : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200'
-                                    }"
-                                >
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-tdtu-blue border border-blue-200/70">+${item.points} điểm</span>
+                                <button type="button" onclick="toggleActivityCheckIn('${item.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold transition cursor-pointer ${item.isCheckIn ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-slate-100 text-slate-500 border border-slate-200'}">
                                     <i class="fa-solid ${item.isCheckIn ? 'fa-qrcode' : 'fa-globe'}"></i>
                                     <span>${item.isCheckIn ? 'Check-in trực tiếp (Mục VI)' : 'Online / Không check-in'}</span>
                                 </button>
                             </div>
                         </div>
-                        <button 
-                            type="button" 
-                            onclick="deleteActivity('${item.id}')" 
-                            title="Xóa hoạt động này"
-                            class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition shrink-0"
-                        >
+                        <button type="button" onclick="deleteActivity('${item.id}')" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition shrink-0">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>
@@ -1347,17 +954,13 @@
             });
         }
 
-        function renderAll() {
+        function renderAll(skipSave = false) {
             document.getElementById('gpa-input').value = appState.gpa;
             document.getElementById('compliance-select').value = appState.compliancePoints;
             document.getElementById('is-class-leader').checked = appState.isClassLeader;
-            document.getElementById('base-tuition-input').value = formatInputThousands(appState.baseTuition);
-            document.getElementById('prev-balance-input').value = formatInputThousands(appState.prevBalance);
-            document.getElementById('eng-cert-type').value = appState.engCertType;
-            syncEnglishControlUI();
 
             renderActivityLists();
-            recalculateAll();
+            recalculateAll(skipSave);
         }
 
         function escapeHtml(str) {
@@ -1366,102 +969,46 @@
             return div.innerHTML;
         }
 
-        // Quản lý Modal xóa dữ liệu về 0
-        function openClearModal() {
-            document.getElementById('clear-modal').classList.remove('hidden');
-        }
-
-        function closeClearModal() {
-            document.getElementById('clear-modal').classList.add('hidden');
-        }
+        function openClearModal() { document.getElementById('clear-modal').classList.remove('hidden'); }
+        function closeClearModal() { document.getElementById('clear-modal').classList.add('hidden'); }
 
         function confirmClearAll() {
             appState = JSON.parse(JSON.stringify(EMPTY_INITIAL_STATE));
-            try {
-                localStorage.removeItem(STORAGE_KEY);
-            } catch (e) {
-                console.error('Lỗi xóa localStorage:', e);
-            }
+            saveState();
             closeClearModal();
             clearInputName();
             renderAll();
             showToast('Đã xóa sạch dữ liệu và đặt lại tất cả các mục về 0 điểm.', 'info');
         }
 
-        // Hệ thống Toast thông báo gọn nhẹ (thay thế alert)
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            const bgClass = type === 'success' ? 'bg-slate-900 text-white' : 'bg-tdtu-dark text-white';
-            const iconClass = type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-blue-300';
-
-            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto border border-white/10`;
-            toast.innerHTML = `<i class="fa-solid ${iconClass} text-sm"></i><span>${escapeHtml(message)}</span>`;
-
+            toast.className = `${type === 'success' ? 'bg-slate-900' : 'bg-tdtu-dark'} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto border border-white/10`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-blue-300'} text-sm"></i><span>${escapeHtml(message)}</span>`;
             container.appendChild(toast);
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('translate-y-2', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
             }, 3000);
         }
 
-        // Khởi chạy ứng dụng khi tải trang
+        function syncSharedGPA() {
+            const gpaInput = document.getElementById('gpa-input');
+            if (!gpaInput) return;
+            const sharedGpa = localStorage.getItem('tdtu_shared_gpa');
+            if (sharedGpa && parseFloat(sharedGpa) > 0 && gpaInput.value !== sharedGpa) {
+                gpaInput.value = sharedGpa;
+                updateGPA(sharedGpa);
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
-            renderAll();
+            renderAll(true);
+            setTimeout(syncSharedGPA, 150);
         });
-        // Đồng bộ tự động điểm GPA giữa trang Lộ trình CNTT và trang ĐRL
-        function syncSharedGPA() {
-          const gpaInput = document.getElementById('gpaInput');
-          if (!gpaInput) return;
-        
-          const sharedGpa = localStorage.getItem('tdtu_shared_gpa');
-          if (sharedGpa && parseFloat(sharedGpa) > 0 && gpaInput.value !== sharedGpa) {
-            gpaInput.value = sharedGpa;
-            gpaInput.dispatchEvent(new Event('input'));
-          }
-        }
-        
-                function findGpaInput() {
-          return document.getElementById('gpaInput')
-            || document.getElementById('gpa-input')
-            || document.querySelector('input[placeholder="0.00"], input[max="10"]');
-        }
-        
-        function syncSharedGPA() {
-          const gpaInput = findGpaInput();
-          if (!gpaInput) return;
-        
-          const sharedGpa = localStorage.getItem('tdtu_shared_gpa');
-          if (sharedGpa && parseFloat(sharedGpa) > 0 && gpaInput.value !== sharedGpa) {
-            gpaInput.value = sharedGpa;
-            gpaInput.dispatchEvent(new Event('input', { bubbles: true }));
-            gpaInput.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-        }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-          setTimeout(syncSharedGPA, 150);
-          const gpaInput = findGpaInput();
-          if (gpaInput) {
-            gpaInput.addEventListener('input', () => {
-              const val = parseFloat(gpaInput.value);
-              if (!isNaN(val) && val >= 0 && val <= 10) {
-                localStorage.setItem('tdtu_shared_gpa', val.toFixed(2));
-              } else if (gpaInput.value === '') {
-                localStorage.removeItem('tdtu_shared_gpa');
-              }
-            });
-          }
-        });
-        
         window.addEventListener('focus', syncSharedGPA);
-        window.addEventListener('storage', (e) => {
-          if (e.key === 'tdtu_shared_gpa') syncSharedGPA();
-        });
     </script>
 </body>
 </html>
