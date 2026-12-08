@@ -3,8 +3,12 @@ import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/fi
 import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // DÁN CÙNG CẤU HÌNH FIREBASE VÀO ĐÂY
+// Import the functions you need from the SDKs you need
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBaoFEXeK5tEHCYvDAJGugWIdtKxkqendo",
+  apiKey: "AIzaSyBaoFEXeK5tEHcYVdAJGugWiDtKxkqendo",
   authDomain: "tdtu-drl-sync.firebaseapp.com",
   projectId: "tdtu-drl-sync",
   storageBucket: "tdtu-drl-sync.firebasestorage.app",
@@ -13,10 +17,11 @@ const firebaseConfig = {
   measurementId: "G-G42BPGQQK4"
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
 // Ẩn nội dung trang cho đến khi xác thực xong để tránh lộ giao diện trước khi redirect
 document.documentElement.style.visibility = 'hidden';
 
