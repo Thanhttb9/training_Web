@@ -1,6 +1,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {
+    initializeFirestore,
+    persistentLocalCache,
+    persistentMultipleTabManager,
+    doc,
+    setDoc,
+    getDoc,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyByIxkzzKymeljVJDMWlQtmh5qw9dOujyA",
@@ -14,7 +22,11 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+
+// Bật cache cục bộ đa tab giúp tải & ghi dữ liệu tức thì không chờ mạng
+const db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+});
 
 const path = window.location.pathname;
 const isInDrl = path.includes('/drl/');
@@ -31,40 +43,37 @@ let isSyncingFromCloud = false;
 let cloudPushTimer = null;
 let unsubscribeSnapshot = null;
 
-// Cập nhật trực tiếp badge trạng thái đồng bộ trên Header của lotrinh/index.html (nếu có)
 function updateHeaderSyncBadge(state, labelText) {
     const dot = document.getElementById('syncDot');
     const label = document.getElementById('syncStatusText');
     if (label && labelText) label.textContent = labelText;
     if (!dot) return;
 
-    if (state === 'synced') {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
-    } else if (state === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-blue-400 animate-ping inline-block';
-    } else if (state === 'error') {
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500 inline-block';
-    } else {
-        dot.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
-    }
+    const styles = {
+        synced: 'w-2 h-2 rounded-full bg-emerald-400 inline-block',
+        syncing: 'w-2 h-2 rounded-full bg-blue-400 animate-ping inline-block',
+        error: 'w-2 h-2 rounded-full bg-rose-500 inline-block',
+        idle: 'w-2 h-2 rounded-full bg-amber-400 inline-block'
+    };
+    dot.className = styles[state] || styles.idle;
 }
 
-// Bọc Storage.prototype để không bị xung đột với hook localStorage.setItem của trang con
 if (!window.__tdtuProtoHooked) {
     window.__tdtuProtoHooked = true;
     const rawSetItem = Storage.prototype.setItem;
     const rawRemoveItem = Storage.prototype.removeItem;
+    const ignoredKeys = new Set(['tdtu_auth_email', 'tdtu_sync_user_email', 'tdtu_it_roadmap_updated_at']);
 
     Storage.prototype.setItem = function(key, value) {
         rawSetItem.call(this, key, value);
-        if (this === window.localStorage && !isSyncingFromCloud && activeUserDocRef && key && key.startsWith('tdtu_') && key !== 'tdtu_auth_email' && key !== 'tdtu_sync_user_email') {
+        if (this === window.localStorage && !isSyncingFromCloud && activeUserDocRef && key && key.startsWith('tdtu_') && !ignoredKeys.has(key)) {
             scheduleFirestorePush();
         }
     };
 
     Storage.prototype.removeItem = function(key) {
         rawRemoveItem.call(this, key);
-        if (this === window.localStorage && !isSyncingFromCloud && activeUserDocRef && key && key.startsWith('tdtu_') && key !== 'tdtu_auth_email' && key !== 'tdtu_sync_user_email') {
+        if (this === window.localStorage && !isSyncingFromCloud && activeUserDocRef && key && key.startsWith('tdtu_') && !ignoredKeys.has(key)) {
             scheduleFirestorePush();
         }
     };
@@ -85,7 +94,7 @@ function applyCloudStorageToLocal(cloudStorage) {
 
         for (let i = localStorage.length - 1; i >= 0; i--) {
             const k = localStorage.key(i);
-            if (k && k.startsWith('tdtu_') && k !== 'tdtu_auth_email' && k !== 'tdtu_sync_user_email' && !(k in cloudStorage)) {
+            if (k && k.startsWith('tdtu_') && k !== 'tdtu_auth_email' && k !== 'tdtu_sync_user_email' && k !== 'tdtu_it_roadmap_updated_at' && !(k in cloudStorage)) {
                 localStorage.removeItem(k);
                 hasChanged = true;
             }
@@ -94,22 +103,28 @@ function applyCloudStorageToLocal(cloudStorage) {
         isSyncingFromCloud = false;
     }
 
-    if (hasChanged && typeof window.renderAll === 'function') {
+    if (hasChanged && typeof window.syncFromLocalStorageAndRender === 'function') {
+        window.syncFromLocalStorageAndRender();
+    } else if (hasChanged && typeof window.renderAll === 'function') {
         window.renderAll();
     }
     return hasChanged;
 }
 
-function scheduleFirestorePush() {
+function scheduleFirestorePush(immediate = false) {
     if (activeUserEmail) {
         updateHeaderSyncBadge('syncing', `Đang lưu (${activeUserEmail})...`);
     }
     clearTimeout(cloudPushTimer);
+    if (immediate) {
+        if (activeUserDocRef) pushAllLocalStorageToCloud(activeUserDocRef, activeUserEmail);
+        return;
+    }
     cloudPushTimer = setTimeout(() => {
         if (activeUserDocRef) {
             pushAllLocalStorageToCloud(activeUserDocRef, activeUserEmail);
         }
-    }, 350);
+    }, 150);
 }
 
 async function pushAllLocalStorageToCloud(docRef, email) {
@@ -168,7 +183,7 @@ onAuthStateChanged(auth, async (user) => {
     localStorage.setItem('tdtu_sync_user_email', activeUserEmail);
     isSyncingFromCloud = false;
 
-    updateHeaderSyncBadge('syncing', `Đang đồng bộ (${activeUserEmail})...`);
+    updateHeaderSyncBadge('synced', activeUserEmail);
 
     try {
         const snap = await getDoc(activeUserDocRef);
@@ -177,7 +192,6 @@ onAuthStateChanged(auth, async (user) => {
         } else {
             await pushAllLocalStorageToCloud(activeUserDocRef, activeUserEmail);
         }
-        updateHeaderSyncBadge('synced', activeUserEmail);
 
         unsubscribeSnapshot = onSnapshot(activeUserDocRef, (docSnap) => {
             if (!docSnap.metadata.hasPendingWrites && docSnap.exists() && docSnap.data().storageData) {
@@ -194,7 +208,7 @@ onAuthStateChanged(auth, async (user) => {
 
 window.addEventListener('tdtu:roadmap-changed', () => {
     if (activeUserDocRef) {
-        scheduleFirestorePush();
+        scheduleFirestorePush(true);
     }
 });
 
