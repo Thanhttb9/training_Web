@@ -222,11 +222,11 @@
         // CẤU HÌNH EMAILJS ĐỂ GỬI MÃ 6 SỐ VỀ GMAIL (MIỄN PHÍ 200 MAIL/THÁNG)
         // Đăng ký tại https://www.emailjs.com/ và dán 3 mã của bạn vào đây:
         // =====================================================================
-        const EMAILJS_PUBLIC_KEY = "ttl419V-QfkF6CjCv";
+        const EMAILJS_PUBLIC_KEY = "RUyVApds8F7De-VsV";
         const EMAILJS_SERVICE_ID = "service_zkbre9j";
         const EMAILJS_TEMPLATE_ID = "template_saoacef";
 
-        if (window.emailjs && EMAILJS_PUBLIC_KEY !== "YOUR_EMAILJS_PUBLIC_KEY") {
+        if (window.emailjs && EMAILJS_PUBLIC_KEY !== "RUyVApds8F7De-VsV") {
             emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
         }
 
@@ -319,7 +319,7 @@
             generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
 
                         try {
-                if (EMAILJS_PUBLIC_KEY !== "ttl419V-QfkF6CjCv") {
+                if (EMAILJS_PUBLIC_KEY !== "RUyVApds8F7De-VsV") {
                     await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
                         to_email: targetEmail,
                         email: targetEmail,
