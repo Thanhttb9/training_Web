@@ -318,16 +318,18 @@
             // Tạo mã ngẫu nhiên 6 chữ số (100000 - 999999)
             generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
 
-            try {
-                if (EMAILJS_PUBLIC_KEY !== "YOUR_EMAILJS_PUBLIC_KEY") {
+                        try {
+                if (EMAILJS_PUBLIC_KEY !== "ttl419V-QfkF6CjCv") {
                     await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
                         to_email: targetEmail,
+                        email: targetEmail,
+                        user_email: targetEmail,
                         otp_code: generatedOtp,
+                        passcode: generatedOtp,
                         app_name: "Hệ Thống Học Tập & ĐRL TDTU"
                     });
                     showAlert(`Đã gửi mã xác nhận 6 số tới ${targetEmail}. Vui lòng kiểm tra hộp thư đến hoặc Spam!`, "success");
                 } else {
-                    // Dự phòng khi chưa gắn key EmailJS: gửi link đặt lại mật khẩu chính thức qua Firebase Auth
                     await sendPasswordResetEmail(auth, targetEmail);
                     showAlert(`Chưa cấu hình EmailJS Public Key. Hệ thống đã gửi liên kết đặt lại mật khẩu trực tiếp từ Firebase tới ${targetEmail}!`, "info");
                     btn.disabled = false;
@@ -342,7 +344,8 @@
                 otpBoxes[0].focus();
             } catch (err) {
                 console.error("Send OTP Error:", err);
-                showAlert("Không thể gửi email xác nhận. Vui lòng kiểm tra lại cấu hình EmailJS hoặc địa chỉ Email!");
+                const detail = err?.text || err?.message || JSON.stringify(err);
+                showAlert(`Lỗi EmailJS (${err?.status || "ERR"}): ${detail}`);
             } finally {
                 btn.disabled = false;
                 btnText.textContent = "Gửi Mã Xác Nhận 6 Số";
