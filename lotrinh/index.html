@@ -107,24 +107,11 @@
                     </button>
                 </div>
 
-                <div class="flex items-center gap-1 shrink-0">
-                    <a href="../drl/" title="Tính Điểm Rèn Luyện & Học Bổng" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm">
-                        ĐRL &amp; HB
-                    </a>
-                    <button onclick="openAddCourseModal()" title="Thêm môn học" class="bg-blue-600 hover:bg-blue-500 text-white text-[11px] sm:text-xs font-bold px-2 py-1 rounded-lg transition shadow-2xs">
-                        + Môn
-                    </button>
-                    <button onclick="exportData()" title="Xuất file sao lưu JSON" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-medium px-2 py-1 rounded-lg transition">
-                        Xuất
-                    </button>
-                    <label title="Nhập file sao lưu JSON" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-medium px-2 py-1 rounded-lg transition cursor-pointer">
-                        Nhập
-                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
-                    </label>
-                    <button onclick="confirmReset()" title="Đặt lại lộ trình chuẩn" class="bg-rose-950/80 hover:bg-rose-900 border border-rose-800/60 text-rose-200 p-1 rounded-lg transition flex items-center justify-center">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                        </svg>
+                <!-- Nút Menu 3 gạch -->
+                <div class="flex items-center shrink-0">
+                    <button type="button" onclick="openMenuDrawer()" title="Mở menu chức năng"
+                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white flex items-center justify-center transition cursor-pointer active:scale-95">
+                        <i class="fa-solid fa-bars text-base"></i>
                     </button>
                 </div>
             </div>
@@ -170,7 +157,117 @@
             </div>
         </div>
     </header>
+    <!-- Ngăn kéo Menu trượt kiểu Drawer -->
+    <div id="menuDrawerBackdrop" onclick="closeMenuDrawer()"
+        class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-250">
+    </div>
 
+    <aside id="menuDrawerPanel"
+        class="fixed top-0 right-0 h-full w-[82%] max-w-[330px] bg-[#18191a] text-slate-100 z-50 shadow-2xl border-l border-slate-800 transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+        
+        <!-- Header ngăn kéo -->
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
+            <span class="text-base font-extrabold tracking-tight text-white">Menu tiện ích</span>
+            <button type="button" onclick="closeMenuDrawer()"
+                class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Nội dung danh sách thẻ giống video -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
+            <!-- Thẻ hồ sơ tài khoản đồng bộ -->
+            <button type="button" onclick="closeMenuDrawer(); openSyncModal();"
+                class="w-full bg-[#242526] hover:bg-[#2f3031] border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between gap-3 text-left transition cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-emerald-500 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+                        <i class="fa-solid fa-user-graduate text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-white truncate">Sinh viên CNTT • TDTU</div>
+                        <div id="drawerUserEmail" class="text-[11px] text-emerald-400 truncate">Đang kết nối Cloud...</div>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-400 shrink-0"></i>
+            </button>
+
+            <!-- Nhóm chức năng chính -->
+            <div class="pt-1 space-y-2">
+                <!-- 1. ĐRL & HB -->
+                <a href="../drl/"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-award text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">ĐRL &amp; Học bổng</div>
+                        <div class="text-[11px] text-slate-400">Tính điểm rèn luyện &amp; xét học bổng</div>
+                    </div>
+                </a>
+
+                <!-- 2. + Môn -->
+                <button type="button" onclick="closeMenuDrawer(); openAddCourseModal();"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-circle-plus text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Thêm môn học (+ Môn)</div>
+                        <div class="text-[11px] text-slate-400">Thêm môn tự chọn hoặc môn ngoài khung</div>
+                    </div>
+                </button>
+
+                <!-- 3. Xuất file -->
+                <button type="button" onclick="closeMenuDrawer(); exportData();"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-export text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Xuất dữ liệu (JSON)</div>
+                        <div class="text-[11px] text-slate-400">Tải file sao lưu lộ trình về máy</div>
+                    </div>
+                </button>
+
+                <!-- 4. Nhập file -->
+                <label
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-import text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Nhập dữ liệu (JSON)</div>
+                        <div class="text-[11px] text-slate-400">Khôi phục lộ trình từ file sao lưu</div>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="closeMenuDrawer(); importData(event);">
+                </label>
+            </div>
+
+            <!-- Đường kẻ phân tách mục hệ thống -->
+            <div class="border-t border-slate-800 my-2 pt-2 space-y-2">
+                <!-- 5. Đặt lại lộ trình chuẩn -->
+                <button type="button" onclick="closeMenuDrawer(); confirmReset();"
+                    class="w-full bg-[#242526] hover:bg-rose-950/60 border border-transparent hover:border-rose-800/60 rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-rotate-left text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-rose-300">Đặt lại lộ trình chuẩn</div>
+                        <div class="text-[11px] text-slate-400">Khôi phục dữ liệu mặc định ban đầu</div>
+                    </div>
+                </button>
+
+                <!-- 6. Đăng xuất -->
+                <button type="button" onclick="if(window.logoutFromSystem) window.logoutFromSystem();"
+                    class="w-full bg-[#242526] hover:bg-slate-800 rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-slate-700/60 text-slate-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    </div>
+                    <div class="text-sm font-semibold text-slate-200">Đăng xuất tài khoản</div>
+                </button>
+            </div>
+        </div>
+    </aside>
     <!-- Thanh Công Cụ Lọc & Định Hướng Chuyên Ngành -->
     <section class="bg-white border-b border-slate-200 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-4 py-3 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
