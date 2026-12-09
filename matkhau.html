@@ -219,14 +219,13 @@
         const db = getFirestore(app);
 
         // =====================================================================
-        // CẤU HÌNH EMAILJS ĐỂ GỬI MÃ 6 SỐ VỀ GMAIL (MIỄN PHÍ 200 MAIL/THÁNG)
-        // Đăng ký tại https://www.emailjs.com/ và dán 3 mã của bạn vào đây:
+        // CẤU HÌNH EMAILJS ĐỂ GỬI MÃ 6 SỐ VỀ GMAIL
         // =====================================================================
         const EMAILJS_PUBLIC_KEY = "RUyVApds8F7De-VsV";
         const EMAILJS_SERVICE_ID = "service_zkbre9j";
         const EMAILJS_TEMPLATE_ID = "template_saoacef";
 
-        if (window.emailjs && EMAILJS_PUBLIC_KEY !== "RUyVApds8F7De-VsV") {
+        if (window.emailjs && EMAILJS_PUBLIC_KEY) {
             emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
         }
 
@@ -318,8 +317,8 @@
             // Tạo mã ngẫu nhiên 6 chữ số (100000 - 999999)
             generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
 
-                        try {
-                if (EMAILJS_PUBLIC_KEY !== "RUyVApds8F7De-VsV") {
+            try {
+                if (EMAILJS_PUBLIC_KEY) {
                     await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
                         to_email: targetEmail,
                         email: targetEmail,
@@ -391,7 +390,6 @@
             btnText.textContent = "Đang cập nhật mật khẩu...";
 
             try {
-                // Ghi nhận yêu cầu đổi mật khẩu đã xác thực OTP lên Firestore và kích hoạt đồng bộ Firebase Auth
                 const safeDocId = targetEmail.replace(/[^a-z0-9]/g, "_");
                 await setDoc(doc(db, "tdtu_password_resets", safeDocId), {
                     email: targetEmail,
@@ -399,7 +397,6 @@
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
 
-                // Gửi kèm email xác nhận cập nhật mật khẩu Firebase để đồng bộ đăng nhập
                 await sendPasswordResetEmail(auth, targetEmail);
 
                 showAlert("Đã xác thực OTP thành công! Vui lòng xác nhận mật khẩu mới trong email vừa gửi về Gmail để hoàn tất đồng bộ đăng nhập.", "success");
