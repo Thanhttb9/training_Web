@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -164,14 +165,64 @@
                 <button onclick="setFilter('backbone')" id="filter-backbone" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">Chuỗi xương sống</button>
             </div>
 
-            <!-- Chọn nhánh chuyên ngành HK5 & Chú thích màu -->
+            <!-- Chọn nhánh chuyên ngành HK5 (Custom Card Dropdown) & Chú thích màu -->
             <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <div class="relative flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200" id="spec-dropdown-wrapper">
                     <span class="text-xs font-semibold text-slate-600 pl-2">Chuyên ngành HK5:</span>
-                    <select id="specializationSelect" onchange="changeSpecialization(this.value)" class="text-xs font-bold bg-white text-blue-700 px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none">
-                        <option value="AI">CN Trí tuệ nhân tạo (50136_01)</option>
-                        <option value="DS">CN Khoa học dữ liệu (50136_02)</option>
-                    </select>
+                    <input type="hidden" id="specializationSelect" value="AI">
+
+                    <!-- Nút hiển thị chuyên ngành đang chọn -->
+                    <button type="button" id="spec-trigger-btn" onclick="toggleSpecDropdown(event)"
+                        class="flex items-center justify-between gap-2 text-xs font-bold bg-white text-blue-700 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition cursor-pointer">
+                        <span class="flex items-center gap-1.5 min-w-0">
+                            <span id="spec-trigger-icon" class="w-4 h-4 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 text-[10px]">
+                                <i class="fa-solid fa-brain"></i>
+                            </span>
+                            <span id="spec-trigger-label" class="truncate">CN Trí tuệ nhân tạo (50136_01)</span>
+                        </span>
+                        <i id="spec-trigger-chevron" class="fa-solid fa-chevron-down text-[10px] text-blue-600 transition-transform duration-200 shrink-0"></i>
+                    </button>
+
+                    <!-- Menu 2 thẻ chuyên ngành bung xuống -->
+                    <div id="spec-dropdown-menu"
+                        class="hidden absolute right-0 sm:left-auto top-full mt-2 w-[310px] sm:w-[345px] p-2 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-1.5 z-50">
+
+                        <!-- Thẻ 1: AI -->
+                        <button type="button" onclick="selectSpecOption('AI')" data-spec="AI"
+                            class="spec-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-brain text-base"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">CN Trí tuệ nhân tạo</p>
+                                    <p class="text-[11px] text-slate-500 truncate">Mã 50136_01 • Machine Learning, Deep Learning</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-700">AI</span>
+                                <i class="spec-check-icon fa-solid fa-circle-check text-blue-600 text-base hidden"></i>
+                            </div>
+                        </button>
+
+                        <!-- Thẻ 2: DS -->
+                        <button type="button" onclick="selectSpecOption('DS')" data-spec="DS"
+                            class="spec-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-database text-base"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">CN Khoa học dữ liệu</p>
+                                    <p class="text-[11px] text-slate-500 truncate">Mã 50136_02 • Big Data, Khai phá &amp; Phân tích</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">DS</span>
+                                <i class="spec-check-icon fa-solid fa-circle-check text-emerald-600 text-base hidden"></i>
+                            </div>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Chú thích chuỗi liên kết -->
@@ -336,14 +387,94 @@
         let selectedCourseId = null;
         let specialization = 'AI';
 
+        // Cấu hình UI cho Dropdown chọn Chuyên ngành HK5
+        const SPEC_META = {
+            AI: {
+                label: 'CN Trí tuệ nhân tạo (50136_01)',
+                icon: 'fa-brain',
+                badgeClass: 'bg-blue-100 text-blue-700',
+                triggerBtnClass: 'text-blue-700 border-slate-200 hover:border-blue-400',
+                activeCard: 'border-blue-500 bg-blue-50/80 ring-1 ring-blue-500/40'
+            },
+            DS: {
+                label: 'CN Khoa học dữ liệu (50136_02)',
+                icon: 'fa-database',
+                badgeClass: 'bg-emerald-100 text-emerald-700',
+                triggerBtnClass: 'text-emerald-700 border-slate-200 hover:border-emerald-400',
+                activeCard: 'border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-500/40'
+            }
+        };
+
+        function toggleSpecDropdown(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('spec-dropdown-menu');
+            const chevron = document.getElementById('spec-trigger-chevron');
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !isHidden);
+            chevron.classList.toggle('rotate-180', isHidden);
+        }
+
+        function syncSpecDropdownUI(val) {
+            const specCode = SPEC_META[val] ? val : 'AI';
+            const meta = SPEC_META[specCode];
+            const hiddenInput = document.getElementById('specializationSelect');
+            if (hiddenInput) hiddenInput.value = specCode;
+
+            const labelEl = document.getElementById('spec-trigger-label');
+            const iconWrap = document.getElementById('spec-trigger-icon');
+            const triggerBtn = document.getElementById('spec-trigger-btn');
+            const chevron = document.getElementById('spec-trigger-chevron');
+
+            if (labelEl) labelEl.textContent = meta.label;
+            if (iconWrap) {
+                iconWrap.className = `w-4 h-4 rounded-md flex items-center justify-center shrink-0 text-[10px] ${meta.badgeClass}`;
+                iconWrap.innerHTML = `<i class="fa-solid ${meta.icon}"></i>`;
+            }
+            if (triggerBtn) {
+                triggerBtn.className = `flex items-center justify-between gap-2 text-xs font-bold bg-white px-3 py-1.5 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition cursor-pointer ${meta.triggerBtnClass}`;
+            }
+            if (chevron) {
+                chevron.className = `fa-solid fa-chevron-down text-[10px] transition-transform duration-200 shrink-0 ${specCode === 'DS' ? 'text-emerald-600' : 'text-blue-600'}`;
+            }
+
+            document.querySelectorAll('.spec-card').forEach(card => {
+                const cardSpec = card.getAttribute('data-spec');
+                const checkIcon = card.querySelector('.spec-check-icon');
+                const isSelected = cardSpec === specCode;
+                card.className = 'spec-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer ' +
+                    (isSelected ? meta.activeCard : 'border-slate-200 bg-white hover:bg-slate-50');
+                if (checkIcon) checkIcon.classList.toggle('hidden', !isSelected);
+            });
+        }
+
+        function selectSpecOption(val) {
+            syncSpecDropdownUI(val);
+            const menu = document.getElementById('spec-dropdown-menu');
+            const chevron = document.getElementById('spec-trigger-chevron');
+            if (menu) menu.classList.add('hidden');
+            if (chevron) chevron.classList.remove('rotate-180');
+            changeSpecialization(val);
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('spec-dropdown-wrapper');
+            const menu = document.getElementById('spec-dropdown-menu');
+            const chevron = document.getElementById('spec-trigger-chevron');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.add('hidden');
+                if (chevron) chevron.classList.remove('rotate-180');
+            }
+        });
+
         // Khởi tạo dữ liệu từ localStorage hoặc mặc định
         function initApp() {
             const saved = localStorage.getItem('tdtu_it_roadmap_v1');
             const savedSpec = localStorage.getItem('tdtu_it_spec_v1');
             if (savedSpec) {
                 specialization = savedSpec;
-                document.getElementById('specializationSelect').value = specialization;
             }
+            syncSpecDropdownUI(specialization);
+
             if (saved) {
                 try {
                     courses = JSON.parse(saved);
@@ -364,6 +495,7 @@
         // Chuyển đổi nhánh chuyên ngành HK 5
         function changeSpecialization(val) {
             specialization = val;
+            syncSpecDropdownUI(val);
             const specCourse = courses.find(c => c.id === 'SPEC_HK5');
             if (specCourse) {
                 if (val === 'AI') {
@@ -991,7 +1123,7 @@
                         courses = parsed.courses;
                         if (parsed.specialization) {
                             specialization = parsed.specialization;
-                            document.getElementById('specializationSelect').value = specialization;
+                            syncSpecDropdownUI(specialization);
                         }
                         saveToStorage();
                         renderAll();
@@ -1016,7 +1148,7 @@
             resetPending = false;
             courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
             specialization = 'AI';
-            document.getElementById('specializationSelect').value = 'AI';
+            syncSpecDropdownUI('AI');
             selectedCourseId = null;
             saveToStorage();
             renderAll();
@@ -1045,6 +1177,10 @@
                             renderAll();
                         }
                     } catch (e) {}
+                } else if (key === 'tdtu_it_spec_v1' && value && value !== specialization) {
+                    specialization = value;
+                    syncSpecDropdownUI(specialization);
+                    renderAll();
                 }
             };
         })();
@@ -1068,6 +1204,6 @@
                 }
             });
         })();
-        </script>
+    </script>
 </body>
 </html>
