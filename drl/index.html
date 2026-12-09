@@ -7,7 +7,7 @@
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font chữ Inter chuẩn giao diện hiện đại -->
-    <link rel="apple-touch-icon" size="180x180" href="../icon.png?v=4">
+    <link rel="icon" type="image/png" href="../icon.png?v=4">
     <link rel="apple-touch-icon" sizes="180x180" href="../icon.png?v=4"> 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome cho biểu tượng -->
@@ -259,117 +259,127 @@
                         </div>
                     </section>
 
-                    <!-- MỤC III -->
+                    <!-- MỤC III (ĐÃ KHÔI PHỤC HEADER + DROPDOWN 5 THẺ TRỰC QUAN) -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80">
-                    <div class="p-4 relative" id="compliance-dropdown-wrapper">
-                        <input type="hidden" id="compliance-select" value="0">
-                    
-                        <!-- Hàng tiêu đề + Nút bấm dạng Dropdown giữ nguyên bố cục cũ -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <span class="text-sm font-semibold text-slate-700">Mức độ chấp hành quy chế:</span>
-                    
-                            <button type="button" id="compliance-trigger-btn" onclick="toggleComplianceDropdown(event)"
-                                class="w-full sm:w-auto sm:min-w-[340px] flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border-2 border-[#004A99] bg-white text-slate-900 font-bold text-sm shadow-2xs hover:bg-blue-50/40 transition cursor-pointer">
-                                <span id="compliance-trigger-label" class="truncate">Chưa đánh giá / Bị kỷ luật... (0đ)</span>
-                                <i id="compliance-trigger-chevron" class="fa-solid fa-chevron-down text-xs text-slate-700 transition-transform duration-200"></i>
-                            </button>
+                        <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between rounded-t-2xl">
+                            <div>
+                                <h3 class="text-sm font-bold text-tdtu-dark">Mục III. Ý thức chấp hành nội quy, quy chế</h3>
+                                <p class="text-xs text-slate-500">Chọn mức độ chấp hành nội quy, quy chế của sinh viên (Tối đa 20đ)</p>
+                            </div>
+                            <span id="score-badge-III" class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-extrabold bg-tdtu-blue text-white shrink-0">
+                                0 / 20 đ
+                            </span>
                         </div>
-                    
-                        <!-- Danh sách 5 thẻ lựa chọn bung xuống khi click -->
-                        <div id="compliance-dropdown-menu"
-                            class="hidden mt-3 p-2.5 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2 z-30 relative">
-                    
-                            <!-- Mức +20đ -->
-                            <button type="button" onclick="selectComplianceOption(20)" data-val="20"
-                                class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-shield-check text-base"></i>
+
+                        <div class="p-4 relative" id="compliance-dropdown-wrapper">
+                            <input type="hidden" id="compliance-select" value="0">
+
+                            <!-- Hàng tiêu đề + Nút bấm dạng Dropdown giữ nguyên bố cục cũ -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <span class="text-sm font-semibold text-slate-700">Mức độ chấp hành quy chế:</span>
+
+                                <button type="button" id="compliance-trigger-btn" onclick="toggleComplianceDropdown(event)"
+                                    class="w-full sm:w-auto sm:min-w-[340px] flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border-2 border-[#004A99] bg-white text-slate-900 font-bold text-sm shadow-2xs hover:bg-blue-50/40 transition cursor-pointer">
+                                    <span id="compliance-trigger-label" class="truncate">Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên (0đ)</span>
+                                    <i id="compliance-trigger-chevron" class="fa-solid fa-chevron-down text-xs text-slate-700 transition-transform duration-200"></i>
+                                </button>
+                            </div>
+
+                            <!-- Danh sách 5 thẻ lựa chọn bung xuống khi click -->
+                            <div id="compliance-dropdown-menu"
+                                class="hidden mt-3 p-2.5 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2 z-30 relative">
+
+                                <!-- Mức +20đ -->
+                                <button type="button" onclick="selectComplianceOption(20)" data-val="20"
+                                    class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-shield-check text-base"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Không vi phạm nội quy, quy chế</p>
+                                            <p class="text-[11px] text-emerald-700 font-medium">Mức tối đa • Gương mẫu chấp hành</p>
+                                        </div>
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Không vi phạm nội quy, quy chế</p>
-                                        <p class="text-[11px] text-emerald-700 font-medium">Mức tối đa • Gương mẫu chấp hành</p>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-2xs">+20đ</span>
+                                        <i class="compliance-check-icon fa-solid fa-circle-check text-emerald-600 text-base hidden"></i>
                                     </div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-2xs">+20đ</span>
-                                    <i class="compliance-check-icon fa-solid fa-circle-check text-emerald-600 text-base hidden"></i>
-                                </div>
-                            </button>
-                    
-                            <!-- Mức +15đ -->
-                            <button type="button" onclick="selectComplianceOption(15)" data-val="15"
-                                class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-9 h-9 rounded-lg bg-blue-100 text-[#004A99] flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-award text-base"></i>
+                                </button>
+
+                                <!-- Mức +15đ -->
+                                <button type="button" onclick="selectComplianceOption(15)" data-val="15"
+                                    class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-lg bg-blue-100 text-[#004A99] flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-award text-base"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Chấp hành khá, có thiếu sót nhỏ</p>
+                                            <p class="text-[11px] text-slate-500">Có nhắc nhở nhẹ cấp Lớp / Khoa</p>
+                                        </div>
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Chấp hành khá, có thiếu sót nhỏ</p>
-                                        <p class="text-[11px] text-slate-500">Có nhắc nhở nhẹ cấp Lớp / Khoa</p>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#004A99] text-white">+15đ</span>
+                                        <i class="compliance-check-icon fa-solid fa-circle-check text-[#004A99] text-base hidden"></i>
                                     </div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#004A99] text-white">+15đ</span>
-                                    <i class="compliance-check-icon fa-solid fa-circle-check text-[#004A99] text-base hidden"></i>
-                                </div>
-                            </button>
-                    
-                            <!-- Mức +10đ -->
-                            <button type="button" onclick="selectComplianceOption(10)" data-val="10"
-                                class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-building-columns text-base"></i>
+                                </button>
+
+                                <!-- Mức +10đ -->
+                                <button type="button" onclick="selectComplianceOption(10)" data-val="10"
+                                    class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-building-columns text-base"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Bị nhắc nhở / Khiển trách cấp Trường</p>
+                                            <p class="text-[11px] text-slate-500">Có văn bản nhắc nhở của Nhà trường</p>
+                                        </div>
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Bị nhắc nhở / Khiển trách cấp Trường</p>
-                                        <p class="text-[11px] text-slate-500">Có văn bản nhắc nhở của Nhà trường</p>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white">+10đ</span>
+                                        <i class="compliance-check-icon fa-solid fa-circle-check text-amber-600 text-base hidden"></i>
                                     </div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white">+10đ</span>
-                                    <i class="compliance-check-icon fa-solid fa-circle-check text-amber-600 text-base hidden"></i>
-                                </div>
-                            </button>
-                    
-                            <!-- Mức +5đ -->
-                            <button type="button" onclick="selectComplianceOption(5)" data-val="5"
-                                class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-file-circle-exclamation text-base"></i>
+                                </button>
+
+                                <!-- Mức +5đ -->
+                                <button type="button" onclick="selectComplianceOption(5)" data-val="5"
+                                    class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-file-circle-exclamation text-base"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Vi phạm mức độ nhắc nhở nhiều lần</p>
+                                            <p class="text-[11px] text-slate-500">Tái phạm quy chế học vụ / nội quy</p>
+                                        </div>
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Vi phạm mức độ nhắc nhở nhiều lần</p>
-                                        <p class="text-[11px] text-slate-500">Tái phạm quy chế học vụ / nội quy</p>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-orange-500 text-white">+5đ</span>
+                                        <i class="compliance-check-icon fa-solid fa-circle-check text-orange-600 text-base hidden"></i>
                                     </div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-orange-500 text-white">+5đ</span>
-                                    <i class="compliance-check-icon fa-solid fa-circle-check text-orange-600 text-base hidden"></i>
-                                </div>
-                            </button>
-                    
-                            <!-- Mức 0đ -->
-                            <button type="button" onclick="selectComplianceOption(0)" data-val="0"
-                                class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                                        <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                                </button>
+
+                                <!-- Mức 0đ -->
+                                <button type="button" onclick="selectComplianceOption(0)" data-val="0"
+                                    class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên</p>
+                                            <p class="text-[11px] text-slate-500">Mức mặc định ban đầu hoặc bị kỷ luật</p>
+                                        </div>
                                     </div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên</p>
-                                        <p class="text-[11px] text-slate-500">Mức mặc định ban đầu hoặc bị kỷ luật</p>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white">0đ</span>
+                                        <i class="compliance-check-icon fa-solid fa-circle-check text-rose-600 text-base hidden"></i>
                                     </div>
-                                </div>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white">0đ</span>
-                                    <i class="compliance-check-icon fa-solid fa-circle-check text-rose-600 text-base hidden"></i>
-                                </div>
-                            </button>
+                                </button>
+                            </div>
                         </div>
-                    </div>
                     </section>
 
                     <!-- MỤC IV -->
@@ -836,82 +846,81 @@
             saveState();
             recalculateAll();
         }
+
         const COMPLIANCE_LABELS = {
-    20: 'Không vi phạm nội quy, quy chế (+20đ)',
-    15: 'Chấp hành khá, có thiếu sót nhỏ (+15đ)',
-    10: 'Bị nhắc nhở / Khiển trách cấp Trường (+10đ)',
-    5:  'Vi phạm mức độ nhắc nhở nhiều lần (+5đ)',
-    0:  'Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên (0đ)'
-};
+            20: 'Không vi phạm nội quy, quy chế (+20đ)',
+            15: 'Chấp hành khá, có thiếu sót nhỏ (+15đ)',
+            10: 'Bị nhắc nhở / Khiển trách cấp Trường (+10đ)',
+            5:  'Vi phạm mức độ nhắc nhở nhiều lần (+5đ)',
+            0:  'Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên (0đ)'
+        };
 
-function toggleComplianceDropdown(event) {
-    if (event) event.stopPropagation();
-    const menu = document.getElementById('compliance-dropdown-menu');
-    const chevron = document.getElementById('compliance-trigger-chevron');
-    const isHidden = menu.classList.contains('hidden');
+        function toggleComplianceDropdown(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('compliance-dropdown-menu');
+            const chevron = document.getElementById('compliance-trigger-chevron');
+            const isHidden = menu.classList.contains('hidden');
 
-    if (isHidden) {
-        menu.classList.remove('hidden');
-        chevron.classList.add('rotate-180');
-    } else {
-        menu.classList.add('hidden');
-        chevron.classList.remove('rotate-180');
-    }
-}
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                menu.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
 
-function selectComplianceOption(val) {
-    const numericVal = parseInt(val) || 0;
-    document.getElementById('compliance-select').value = numericVal;
-    syncComplianceDropdownUI(numericVal);
+        function selectComplianceOption(val) {
+            const numericVal = parseInt(val) || 0;
+            document.getElementById('compliance-select').value = numericVal;
+            syncComplianceDropdownUI(numericVal);
 
-    // Đóng menu sau khi chọn xong
-    document.getElementById('compliance-dropdown-menu').classList.add('hidden');
-    document.getElementById('compliance-trigger-chevron').classList.remove('rotate-180');
+            // Đóng menu sau khi chọn xong
+            document.getElementById('compliance-dropdown-menu').classList.add('hidden');
+            document.getElementById('compliance-trigger-chevron').classList.remove('rotate-180');
 
-    // Gọi hàm tính điểm gốc của trang ĐRL
-    if (typeof updateCompliance === 'function') {
-        updateCompliance(numericVal);
-    }
-}
+            // Gọi hàm tính điểm gốc của trang ĐRL
+            updateCompliance(numericVal);
+        }
 
-function syncComplianceDropdownUI(val) {
-    const labelEl = document.getElementById('compliance-trigger-label');
-    if (labelEl) {
-        labelEl.textContent = COMPLIANCE_LABELS[val] || COMPLIANCE_LABELS[0];
-    }
+        function syncComplianceDropdownUI(val) {
+            const labelEl = document.getElementById('compliance-trigger-label');
+            if (labelEl) {
+                labelEl.textContent = COMPLIANCE_LABELS[val] || COMPLIANCE_LABELS[0];
+            }
 
-    const activeStyles = {
-        20: 'border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-500/40',
-        15: 'border-[#004A99] bg-blue-50/80 ring-1 ring-blue-500/40',
-        10: 'border-amber-500 bg-amber-50/80 ring-1 ring-amber-500/40',
-        5:  'border-orange-500 bg-orange-50/80 ring-1 ring-orange-500/40',
-        0:  'border-rose-500 bg-rose-50/80 ring-1 ring-rose-500/40'
-    };
+            const activeStyles = {
+                20: 'border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-500/40',
+                15: 'border-[#004A99] bg-blue-50/80 ring-1 ring-blue-500/40',
+                10: 'border-amber-500 bg-amber-50/80 ring-1 ring-amber-500/40',
+                5:  'border-orange-500 bg-orange-50/80 ring-1 ring-orange-500/40',
+                0:  'border-rose-500 bg-rose-50/80 ring-1 ring-rose-500/40'
+            };
 
-    document.querySelectorAll('.compliance-card').forEach(card => {
-            const cardVal = parseInt(card.getAttribute('data-val'));
-            const checkIcon = card.querySelector('.compliance-check-icon');
-            const isSelected = cardVal === val;
-    
-            card.className = 'compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer ' +
-                (isSelected ? activeStyles[val] : 'border-slate-200 bg-white hover:bg-slate-50');
-    
-            if (checkIcon) {
-                checkIcon.classList.toggle('hidden', !isSelected);
+            document.querySelectorAll('.compliance-card').forEach(card => {
+                const cardVal = parseInt(card.getAttribute('data-val'));
+                const checkIcon = card.querySelector('.compliance-check-icon');
+                const isSelected = cardVal === val;
+
+                card.className = 'compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer ' +
+                    (isSelected ? activeStyles[val] : 'border-slate-200 bg-white hover:bg-slate-50');
+
+                if (checkIcon) {
+                    checkIcon.classList.toggle('hidden', !isSelected);
+                }
+            });
+        }
+
+        // Tự động đóng menu nếu bấm ra ngoài vùng Mục III
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('compliance-dropdown-wrapper');
+            const menu = document.getElementById('compliance-dropdown-menu');
+            const chevron = document.getElementById('compliance-trigger-chevron');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.add('hidden');
+                if (chevron) chevron.classList.remove('rotate-180');
             }
         });
-    }
-    
-    // Tự động đóng menu nếu bấm ra ngoài vùng Mục III
-    document.addEventListener('click', (e) => {
-        const wrapper = document.getElementById('compliance-dropdown-wrapper');
-        const menu = document.getElementById('compliance-dropdown-menu');
-        const chevron = document.getElementById('compliance-trigger-chevron');
-        if (wrapper && menu && !wrapper.contains(e.target)) {
-            menu.classList.add('hidden');
-            if (chevron) chevron.classList.remove('rotate-180');
-        }
-    });
 
         function getGpaPoints(gpaVal) {
             const gpa = parseFloat(gpaVal);
@@ -952,7 +961,8 @@ function syncComplianceDropdownUI(val) {
 
             // Mục III
             const finalIII = Math.min(20, Math.max(0, appState.compliancePoints));
-            document.getElementById('score-badge-III').textContent = `${finalIII} / 20 đ`;
+            const badgeIII = document.getElementById('score-badge-III');
+            if (badgeIII) badgeIII.textContent = `${finalIII} / 20 đ`;
 
             // Mục IV
             const rawIV = appState.activities.filter(a => a.category === 'IV').reduce((sum, a) => sum + a.points, 0);
@@ -1122,7 +1132,6 @@ function syncComplianceDropdownUI(val) {
         function renderAll(skipSave = false) {
             document.getElementById('gpa-input').value = appState.gpa;
             document.getElementById('compliance-select').value = appState.compliancePoints;
-            document.getElementById('compliance-select').value = appState.compliancePoints;
             syncComplianceDropdownUI(Number(appState.compliancePoints) || 0);
             document.getElementById('is-class-leader').checked = appState.isClassLeader;
 
@@ -1177,7 +1186,7 @@ function syncComplianceDropdownUI(val) {
         });
         window.addEventListener('focus', syncSharedGPA);
     </script>
-        <script>
+    <script>
         (function enableInstantPageSwitch() {
             document.addEventListener('click', async (e) => {
                 const link = e.target.closest('a[href]');
@@ -1194,6 +1203,6 @@ function syncComplianceDropdownUI(val) {
                 }
             });
         })();
-        </script>
+    </script>
 </body>
 </html>
