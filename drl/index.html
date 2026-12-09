@@ -260,27 +260,115 @@
                     </section>
 
                     <!-- MỤC III -->
-                    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-                        <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between">
-                            <div>
-                                <h3 class="text-sm font-bold text-tdtu-dark">Mục III. Ý thức chấp hành nội quy, quy chế</h3>
-                                <p class="text-xs text-slate-500">Chọn mức điểm chấp hành nội quy, quy chế của sinh viên (Tối đa 20đ)</p>
-                            </div>
-                            <span id="score-badge-III" class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-extrabold bg-tdtu-blue text-white">
-                                0 / 20 đ
-                            </span>
-                        </div>
-                        <div class="p-4 flex flex-wrap items-center justify-between gap-3">
-                            <label for="compliance-select" class="text-xs font-medium text-slate-700">Mức độ chấp hành quy chế:</label>
-                            <select id="compliance-select" onchange="updateCompliance(this.value)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
-                                <option value="0">Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên (0đ)</option>
-                                <option value="5">Vi phạm mức độ nhắc nhở nhiều lần (+5đ)</option>
-                                <option value="10">Bị nhắc nhở / Khiển trách cấp Trường (+10đ)</option>
-                                <option value="15">Chấp hành khá, có thiếu sót nhỏ (+15đ)</option>
-                                <option value="20">Không vi phạm nội quy, quy chế (+20đ)</option>
-                            </select>
-                        </div>
-                    </section>
+                    <div class="p-4 relative" id="compliance-dropdown-wrapper">
+    <input type="hidden" id="compliance-select" value="0">
+
+    <!-- Hàng tiêu đề + Nút bấm dạng Dropdown giữ nguyên bố cục cũ -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <span class="text-sm font-semibold text-slate-700">Mức độ chấp hành quy chế:</span>
+
+        <button type="button" id="compliance-trigger-btn" onclick="toggleComplianceDropdown(event)"
+            class="w-full sm:w-auto sm:min-w-[340px] flex items-center justify-between gap-3 px-4 py-2.5 rounded-full border-2 border-[#004A99] bg-white text-slate-900 font-bold text-sm shadow-2xs hover:bg-blue-50/40 transition cursor-pointer">
+            <span id="compliance-trigger-label" class="truncate">Chưa đánh giá / Bị kỷ luật... (0đ)</span>
+            <i id="compliance-trigger-chevron" class="fa-solid fa-chevron-down text-xs text-slate-700 transition-transform duration-200"></i>
+        </button>
+    </div>
+
+    <!-- Danh sách 5 thẻ lựa chọn bung xuống khi click -->
+    <div id="compliance-dropdown-menu"
+        class="hidden mt-3 p-2.5 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2 z-30 relative">
+
+        <!-- Mức +20đ -->
+        <button type="button" onclick="selectComplianceOption(20)" data-val="20"
+            class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-shield-check text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Không vi phạm nội quy, quy chế</p>
+                    <p class="text-[11px] text-emerald-700 font-medium">Mức tối đa • Gương mẫu chấp hành</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-2xs">+20đ</span>
+                <i class="compliance-check-icon fa-solid fa-circle-check text-emerald-600 text-base hidden"></i>
+            </div>
+        </button>
+
+        <!-- Mức +15đ -->
+        <button type="button" onclick="selectComplianceOption(15)" data-val="15"
+            class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-blue-100 text-[#004A99] flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-award text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Chấp hành khá, có thiếu sót nhỏ</p>
+                    <p class="text-[11px] text-slate-500">Có nhắc nhở nhẹ cấp Lớp / Khoa</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#004A99] text-white">+15đ</span>
+                <i class="compliance-check-icon fa-solid fa-circle-check text-[#004A99] text-base hidden"></i>
+            </div>
+        </button>
+
+        <!-- Mức +10đ -->
+        <button type="button" onclick="selectComplianceOption(10)" data-val="10"
+            class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-building-columns text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Bị nhắc nhở / Khiển trách cấp Trường</p>
+                    <p class="text-[11px] text-slate-500">Có văn bản nhắc nhở của Nhà trường</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white">+10đ</span>
+                <i class="compliance-check-icon fa-solid fa-circle-check text-amber-600 text-base hidden"></i>
+            </div>
+        </button>
+
+        <!-- Mức +5đ -->
+        <button type="button" onclick="selectComplianceOption(5)" data-val="5"
+            class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-file-circle-exclamation text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Vi phạm mức độ nhắc nhở nhiều lần</p>
+                    <p class="text-[11px] text-slate-500">Tái phạm quy chế học vụ / nội quy</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-orange-500 text-white">+5đ</span>
+                <i class="compliance-check-icon fa-solid fa-circle-check text-orange-600 text-base hidden"></i>
+            </div>
+        </button>
+
+        <!-- Mức 0đ -->
+        <button type="button" onclick="selectComplianceOption(0)" data-val="0"
+            class="compliance-card w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl border transition-all cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">Chưa đánh giá / Bị kỷ luật từ Cảnh cáo trở lên</p>
+                    <p class="text-[11px] text-slate-500">Mức mặc định ban đầu hoặc bị kỷ luật</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-600 text-white">0đ</span>
+                <i class="compliance-check-icon fa-solid fa-circle-check text-rose-600 text-base hidden"></i>
+            </div>
+        </button>
+    </div>
+</div>
 
                     <!-- MỤC IV -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
