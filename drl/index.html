@@ -60,30 +60,140 @@
 
     <!-- Thanh điều hướng trên cùng -->
     <header class="bg-gradient-to-r from-tdtu-dark via-tdtu-blue to-tdtu-accent text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="bg-white text-tdtu-blue font-extrabold text-lg px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="bg-white text-tdtu-blue font-extrabold text-base sm:text-lg px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5 shrink-0">
                     <span class="text-tdtu-red">TDTU</span>
                 </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-bold leading-tight">Hệ Thống Tính Điểm Rèn Luyện & Học Bổng</h1>
-                    <p class="text-xs text-blue-100">Khoa Công nghệ thông tin • Chương trình Tiên tiến (2026–2027)</p>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-lg font-bold leading-tight truncate">Điểm Rèn Luyện &amp; Học Bổng</h1>
+                        <span class="hidden md:inline-flex items-center gap-1.5 bg-white/15 text-[11px] px-2 py-0.5 rounded-full font-medium">
+                            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                            <span id="syncStatusText" class="max-w-[160px] truncate">Đã kết nối</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-blue-100 truncate">Khoa Công nghệ thông tin • Chương trình Tiên tiến (2026–2027)</p>
                 </div>
             </div>
 
-            <!-- Nút chuyển trang & xóa tất cả dữ liệu về 0 -->
-            <div class="flex items-center gap-2">
-                <a href="../lotrinh/index.html" title="Quay về Lộ trình học tập & Tính GPA" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2">
-                    <i class="fa-solid fa-route"></i>
-                    <span>Lộ trình CNTT</span>
-                </a>
-                <button onclick="openClearModal()" class="bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2 shadow-sm">
-                    <i class="fa-solid fa-trash-can"></i>
-                    <span>Xóa dữ liệu</span>
+            <!-- Nút Menu 3 gạch đồng bộ với trang Lộ trình -->
+            <div class="flex items-center shrink-0">
+                <button type="button" onclick="openMenuDrawer()" title="Mở menu tiện ích"
+                    class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition cursor-pointer active:scale-95">
+                    <i class="fa-solid fa-bars text-base"></i>
                 </button>
             </div>
         </div>
     </header>
+
+    <!-- Ngăn kéo Menu trượt kiểu Drawer (Đồng bộ với lotrinh/index.html) -->
+    <div id="menuDrawerBackdrop" onclick="closeMenuDrawer()"
+        class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-250">
+    </div>
+
+    <aside id="menuDrawerPanel"
+        class="fixed top-0 right-0 h-full w-[82%] max-w-[330px] bg-[#18191a] text-slate-100 z-50 shadow-2xl border-l border-slate-800 transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+        
+        <!-- Header ngăn kéo -->
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
+            <span class="text-base font-extrabold tracking-tight text-white">Menu tiện ích</span>
+            <button type="button" onclick="closeMenuDrawer()"
+                class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <!-- Nội dung danh sách thẻ -->
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
+            <!-- Thẻ hồ sơ tài khoản đồng bộ -->
+            <div class="w-full bg-[#242526] border border-slate-700/80 rounded-2xl p-3 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-emerald-500 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+                    <i class="fa-solid fa-user-graduate text-sm"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="text-sm font-bold text-white truncate">Sinh viên CNTT • TDTU</div>
+                    <div id="drawerUserEmail" class="text-[11px] text-emerald-400 truncate">Đang kết nối Cloud...</div>
+                </div>
+            </div>
+
+            <!-- Nhóm chức năng chính -->
+            <div class="pt-1 space-y-2">
+                <!-- 1. Chuyển sang Lộ trình CNTT -->
+                <a href="../lotrinh/index.html"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-route text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Lộ trình CNTT</div>
+                        <div class="text-[11px] text-slate-400">Xem kế hoạch học tập &amp; tính GPA</div>
+                    </div>
+                </a>
+
+                <!-- 2. Đồng bộ GPA từ Lộ trình -->
+                <button type="button" onclick="closeMenuDrawer(); syncSharedGPA(true);"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-arrows-rotate text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Lấy GPA từ Lộ trình</div>
+                        <div class="text-[11px] text-slate-400">Cập nhật tự động điểm GPA mới nhất</div>
+                    </div>
+                </button>
+
+                <!-- 3. Xuất file sao lưu JSON -->
+                <button type="button" onclick="closeMenuDrawer(); exportDrlData();"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-export text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Xuất dữ liệu ĐRL (JSON)</div>
+                        <div class="text-[11px] text-slate-400">Tải file sao lưu điểm rèn luyện về máy</div>
+                    </div>
+                </button>
+
+                <!-- 4. Nhập file sao lưu JSON -->
+                <label
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-file-import text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Nhập dữ liệu ĐRL (JSON)</div>
+                        <div class="text-[11px] text-slate-400">Khôi phục hoạt động từ file sao lưu</div>
+                    </div>
+                    <input type="file" id="importDrlFile" accept=".json" class="hidden" onchange="closeMenuDrawer(); importDrlData(event);">
+                </label>
+            </div>
+
+            <!-- Đường kẻ phân tách mục hệ thống -->
+            <div class="border-t border-slate-800 my-2 pt-2 space-y-2">
+                <!-- 5. Xóa dữ liệu về 0 -->
+                <button type="button" onclick="closeMenuDrawer(); openClearModal();"
+                    class="w-full bg-[#242526] hover:bg-rose-950/60 border border-transparent hover:border-rose-800/60 rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-rose-300">Xóa dữ liệu về 0</div>
+                        <div class="text-[11px] text-slate-400">Đặt lại toàn bộ bảng điểm về mặc định</div>
+                    </div>
+                </button>
+
+                <!-- 6. Đăng xuất -->
+                <button type="button" onclick="if(window.logoutFromSystem) window.logoutFromSystem();"
+                    class="w-full bg-[#242526] hover:bg-slate-800 rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-slate-700/60 text-slate-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    </div>
+                    <div class="text-sm font-semibold text-slate-200">Đăng xuất tài khoản</div>
+                </button>
+            </div>
+        </div>
+    </aside>
 
     <!-- Hộp thông báo trạng thái (Toast Notification) -->
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -104,7 +214,7 @@
                             </div>
                             <div>
                                 <h2 class="text-base font-bold text-slate-900">Thêm Hoạt Động Tự Động Nhận Diện</h2>
-                                <p class="text-xs text-slate-500">Nhập tên hoạt động, hệ thống tự xác định Mục, Điểm quy đổi & Check-in</p>
+                                <p class="text-xs text-slate-500">Nhập tên hoạt động, hệ thống tự xác định Mục, Điểm quy đổi &amp; Check-in</p>
                             </div>
                         </div>
                         <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -307,7 +417,7 @@
                                             <span>Điểm trung bình học kỳ (GPA thang 10)</span>
                                         </label>
                                         <p id="gpa-tier-label" class="text-[11px] text-slate-500 font-medium mt-0.5">
-                                            Nhập GPA để hệ thống tự động quy đổi điểm ĐRL & xét Học bổng
+                                            Nhập GPA để hệ thống tự động quy đổi điểm ĐRL &amp; xét Học bổng
                                         </p>
                                     </div>
                                     <div class="flex items-center gap-2">
@@ -549,7 +659,7 @@
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                         <div class="bg-amber-50/80 px-5 py-3.5 border-b border-amber-100 flex items-center justify-between">
                             <div>
-                                <h3 class="text-sm font-bold text-amber-950">Mục VII. Điểm thưởng thành tích & Giấy khen</h3>
+                                <h3 class="text-sm font-bold text-amber-950">Mục VII. Điểm thưởng thành tích &amp; Giấy khen</h3>
                                 <p class="text-xs text-amber-800/80">Giải thưởng văn nghệ, thể thao, học thuật cấp Khoa/Trường... (Trần 20đ)</p>
                             </div>
                             <span id="score-badge-VII" class="inline-flex items-center px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-600 text-white">
@@ -602,7 +712,7 @@
                         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Bảng phân bổ điểm từng mục</h4>
                         <div class="space-y-2 text-xs">
                             <div class="flex justify-between items-center py-1 border-b border-slate-100">
-                                <span class="text-slate-600">Mục II. Học tập & NCKH (trần 20đ)</span>
+                                <span class="text-slate-600">Mục II. Học tập &amp; NCKH (trần 20đ)</span>
                                 <span id="sum-II" class="font-bold text-slate-900">0 đ</span>
                             </div>
                             <div class="flex justify-between items-center py-1 border-b border-slate-100">
@@ -641,7 +751,7 @@
                             </div>
                             <div>
                                 <h3 class="text-sm font-bold text-slate-900">Khả Năng Nhận Học Bổng TDTU</h3>
-                                <p class="text-[11px] text-slate-500">Tự động xét theo GPA & Tổng ĐRL hiện tại</p>
+                                <p class="text-[11px] text-slate-500">Tự động xét theo GPA &amp; Tổng ĐRL hiện tại</p>
                             </div>
                         </div>
                         <span id="scholarship-prob-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
@@ -655,7 +765,7 @@
     </main>
 
     <!-- Modal Xác Nhận Xóa Tất Cả -->
-    <div id="clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="clear-modal" onclick="if(event.target===this) closeClearModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
             <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mb-4">
                 <i class="fa-solid fa-triangle-exclamation"></i>
@@ -672,6 +782,92 @@
     </div>
 
     <script>
+        // =========================================================================
+        // 0. ĐIỀU KHIỂN NGĂN KÉO MENU 3 GẠCH (ĐỒNG BỘ VỚI LOTRINH/INDEX.HTML)
+        // =========================================================================
+        function getActiveUserEmail() {
+            const authEmail = window.currentUser?.email || window.userEmail || localStorage.getItem('tdtu_auth_email') || localStorage.getItem('tdtu_sync_user_email');
+            return authEmail ? authEmail.trim().toLowerCase() : '';
+        }
+
+        function openMenuDrawer() {
+            const backdrop = document.getElementById('menuDrawerBackdrop');
+            const panel = document.getElementById('menuDrawerPanel');
+            const drawerEmail = document.getElementById('drawerUserEmail');
+            if (drawerEmail) {
+                const email = getActiveUserEmail();
+                drawerEmail.textContent = email || 'Chưa liên kết Email';
+            }
+            if (backdrop) {
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-100');
+            }
+            if (panel) {
+                panel.classList.remove('translate-x-full');
+                panel.classList.add('translate-x-0');
+            }
+        }
+
+        function closeMenuDrawer() {
+            const backdrop = document.getElementById('menuDrawerBackdrop');
+            const panel = document.getElementById('menuDrawerPanel');
+            if (backdrop) {
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                backdrop.classList.remove('opacity-100');
+            }
+            if (panel) {
+                panel.classList.add('translate-x-full');
+                panel.classList.remove('translate-x-0');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMenuDrawer();
+                closeClearModal();
+            }
+        });
+
+        function exportDrlData() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'diem-ren-luyen-tdtu.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất file sao lưu Điểm Rèn Luyện (JSON)', 'success');
+        }
+
+        function importDrlData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.activities)) {
+                        appState = {
+                            gpa: parsed.gpa !== undefined ? parsed.gpa : '',
+                            compliancePoints: typeof parsed.compliancePoints === 'number' ? parsed.compliancePoints : 0,
+                            isClassLeader: Boolean(parsed.isClassLeader),
+                            activities: parsed.activities
+                        };
+                        saveState();
+                        renderAll();
+                        showToast('Đã khôi phục dữ liệu Điểm Rèn Luyện thành công!', 'success');
+                    } else {
+                        showToast('File JSON không đúng định dạng ĐRL!', 'info');
+                    }
+                } catch (err) {
+                    showToast('File JSON không hợp lệ!', 'info');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
         // =========================================================================
         // 1. KHỞI TẠO TRẠNG THÁI & LẮNG NGHE ĐỒNG BỘ TỪ CLOUD (AUTH-GUARD.JS)
         // =========================================================================
@@ -722,6 +918,10 @@
                         appState = latest;
                         renderAll(true);
                     }
+                } else if (key === 'tdtu_auth_email' || key === 'tdtu_sync_user_email') {
+                    const email = getActiveUserEmail();
+                    const label = document.getElementById('syncStatusText');
+                    if (label && email) label.textContent = email;
                 }
             };
         })();
@@ -1300,26 +1500,36 @@
             }, 3000);
         }
 
-        function syncSharedGPA() {
+        function syncSharedGPA(notify = false) {
             const gpaInput = document.getElementById('gpa-input');
             if (!gpaInput) return;
             const sharedGpa = localStorage.getItem('tdtu_shared_gpa');
-            if (sharedGpa && parseFloat(sharedGpa) > 0 && gpaInput.value !== sharedGpa) {
-                gpaInput.value = sharedGpa;
-                updateGPA(sharedGpa);
+            if (sharedGpa && parseFloat(sharedGpa) > 0) {
+                if (gpaInput.value !== sharedGpa) {
+                    gpaInput.value = sharedGpa;
+                    updateGPA(sharedGpa);
+                    if (notify) showToast(`Đã cập nhật GPA ${sharedGpa} từ Lộ trình CNTT!`, 'success');
+                } else if (notify) {
+                    showToast(`GPA hiện tại (${sharedGpa}) đã khớp với Lộ trình CNTT.`, 'info');
+                }
+            } else if (notify) {
+                showToast('Chưa có điểm GPA nào được tính bên trang Lộ trình CNTT.', 'info');
             }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             selectCategoryOption('II', false);
             renderAll(true);
-            setTimeout(syncSharedGPA, 150);
+            const email = getActiveUserEmail();
+            const label = document.getElementById('syncStatusText');
+            if (label && email) label.textContent = email;
+            setTimeout(() => syncSharedGPA(false), 150);
         });
-        window.addEventListener('focus', syncSharedGPA);
+        window.addEventListener('focus', () => syncSharedGPA(false));
     </script>
     <script>
         (function enableInstantPageSwitch() {
-            document.addEventListener('click', async (e) => {
+            document.addEventListener('click', (e) => {
                 const link = e.target.closest('a[href]');
                 if (!link) return;
                 const href = link.getAttribute('href');
