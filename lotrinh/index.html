@@ -35,7 +35,7 @@
             background: #64748b;
         }
         .course-card {
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
         }
         .highlight-selected {
             box-shadow: 0 0 0 3px #2563eb, 0 10px 15px -3px rgba(37, 99, 235, 0.2);
@@ -93,7 +93,6 @@
     <!-- Header & Dashboard Thống Kê -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
         <div class="max-w-[1600px] mx-auto px-2.5 py-2 sm:px-6 sm:py-2.5">
-            <!-- Dòng 1: Tiêu đề + Trạng thái đồng bộ Email + Nút hành động -->
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
                 <div class="flex items-center gap-2">
                     <div class="bg-white text-tdtu-blue font-extrabold text-sm sm:text-lg px-3 py-1 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
@@ -103,12 +102,11 @@
                     <button onclick="openSyncModal()" id="cloudSyncBadge" title="Cấu hình & Đồng bộ dữ liệu qua Email"
                         class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] px-2.5 py-1.5 rounded-lg transition cursor-pointer">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-                        <span id="syncStatusText" class="text-slate-200 font-medium max-w-[140px] sm:max-w-[220px] truncate">Chưa liên kết Email</span>
+                        <span id="syncStatusText" class="text-slate-200 font-medium max-w-[140px] sm:max-w-[220px] truncate">Đang kết nối...</span>
                         <i class="fa-solid fa-cloud-arrow-up text-blue-400 text-[11px]"></i>
                     </button>
                 </div>
 
-                <!-- Các nút tác vụ siêu gọn -->
                 <div class="flex items-center gap-1 shrink-0">
                     <a href="../drl/" title="Tính Điểm Rèn Luyện & Học Bổng" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm">
                         ĐRL &amp; HB
@@ -131,7 +129,7 @@
                 </div>
             </div>
 
-            <!-- Dòng 2: Lưới 4 ô chỉ số -->
+            <!-- Lưới 4 ô chỉ số -->
             <div class="grid grid-cols-4 gap-1.5 mt-2">
                 <div class="bg-slate-800/90 rounded-lg px-2 py-1.5 border border-slate-700/70 flex flex-col justify-between">
                     <div class="flex justify-between items-center text-[10px] text-slate-400 leading-none">
@@ -142,7 +140,7 @@
                         <span id="earnedCredits">0</span><span class="text-[10px] font-normal text-slate-400">/149</span>
                     </div>
                     <div class="w-full bg-slate-700 h-[2px] rounded-full mt-1 overflow-hidden">
-                        <div id="creditProgressBar" class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                        <div id="creditProgressBar" class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full rounded-full transition-all duration-200" style="width: 0%"></div>
                     </div>
                 </div>
 
@@ -176,7 +174,6 @@
     <!-- Thanh Công Cụ Lọc & Định Hướng Chuyên Ngành -->
     <section class="bg-white border-b border-slate-200 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-4 py-3 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <!-- Bộ lọc trạng thái & chuỗi -->
             <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-xs font-semibold text-slate-500 mr-1">Lọc:</span>
                 <button onclick="setFilter('all')" id="filter-all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white transition">Tất cả</button>
@@ -186,7 +183,6 @@
                 <button onclick="setFilter('backbone')" id="filter-backbone" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">Chuỗi xương sống</button>
             </div>
 
-            <!-- Chọn nhánh chuyên ngành HK5 & Chú thích màu -->
             <div class="flex flex-wrap items-center gap-3">
                 <div class="relative flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200" id="spec-dropdown-wrapper">
                     <span class="text-xs font-semibold text-slate-600 pl-2">Chuyên ngành HK5:</span>
@@ -287,11 +283,11 @@
     </main>
 
     <!-- Modal Đồng Bộ Dữ Liệu Qua Email & API -->
-    <div id="syncModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div id="syncModal" onclick="if(event.target===this) closeSyncModal()" style="display:none" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200">
             <div class="flex justify-between items-start border-b border-slate-100 pb-3">
                 <div>
-                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">CLOUD SYNC API</span>
+                    <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">CLOUD SYNC FIREBASE</span>
                     <h3 class="text-base font-extrabold text-slate-900 mt-1">Đồng bộ đa thiết bị qua Email</h3>
                 </div>
                 <button onclick="closeSyncModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-2">&times;</button>
@@ -301,18 +297,17 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Email định danh tài khoản</label>
                     <input type="email" id="syncEmailInput" class="w-full text-sm border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="VD: 523h0001@student.tdtu.edu.vn">
-                    <p class="text-[11px] text-slate-500 mt-1">Đăng nhập cùng một email trên điện thoại và máy tính để tự động đồng bộ toàn bộ điểm số &amp; lộ trình.</p>
+                    <p class="text-[11px] text-slate-500 mt-1">Tự động liên kết theo tài khoản Google đang đăng nhập và đồng bộ tức thì lên Firestore.</p>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Endpoint REST API (Tùy chọn)</label>
-                    <input type="url" id="syncApiUrlInput" class="w-full text-xs font-mono border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="https://your-api.com/api/roadmap">
-                    <p class="text-[11px] text-slate-500 mt-1">Để trống nếu dùng đồng bộ mặc định qua <code class="bg-slate-100 px-1 rounded">auth-guard.js</code> (Firebase).</p>
+                    <input type="url" id="syncApiUrlInput" class="w-full text-xs font-mono border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" placeholder="Để trống để dùng Firebase Firestore mặc định">
                 </div>
 
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
                     <span class="text-slate-600">Lần đồng bộ gần nhất:</span>
-                    <span id="lastSyncedTimeLabel" class="font-bold text-slate-800">Chưa đồng bộ</span>
+                    <span id="lastSyncedTimeLabel" class="font-bold text-slate-800">Vừa xong</span>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -331,14 +326,14 @@
     </div>
 
     <!-- Modal Chỉnh Sửa / Nhập Điểm / Chuyển Học Kỳ -->
-    <div id="courseModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+    <div id="courseModal" onclick="if(event.target===this) closeModal()" style="display:none" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 animate-fade-in">
             <div class="flex justify-between items-start border-b border-slate-100 pb-3">
                 <div>
                     <span id="modalCourseCode" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">MÃ MÔN</span>
                     <h3 id="modalTitle" class="text-base font-extrabold text-slate-900 mt-1">Chi tiết môn học</h3>
                 </div>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-2">&times;</button>
+                <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-2">&times;</button>
             </div>
 
             <form id="courseForm" onsubmit="saveCourseEdit(event)" class="space-y-3.5 mt-4">
@@ -416,9 +411,9 @@
 
     <script>
         // =========================================================================
-        // 0. CẤU HÌNH API ĐỒNG BỘ QUA EMAIL
+        // 0. CẤU HÌNH ĐỒNG BỘ QUA EMAIL (FIREBASE FIRESTORE + REST API TÙY CHỌN)
         // =========================================================================
-        const DEFAULT_API_ENDPOINT = ' ';
+        const DEFAULT_API_ENDPOINT = '';
 
         const SYNC_EMAIL_KEY = 'tdtu_sync_user_email';
         const SYNC_API_URL_KEY = 'tdtu_sync_api_url';
@@ -429,14 +424,14 @@
         function getActiveUserEmail() {
             const authEmail = window.currentUser?.email || window.userEmail || localStorage.getItem('tdtu_auth_email');
             if (authEmail) {
-                localStorage.setItem(SYNC_EMAIL_KEY, authEmail.trim().toLowerCase());
                 return authEmail.trim().toLowerCase();
             }
             return (localStorage.getItem(SYNC_EMAIL_KEY) || '').trim().toLowerCase();
         }
 
         function getApiEndpoint() {
-            return (localStorage.getItem(SYNC_API_URL_KEY) || DEFAULT_API_ENDPOINT || '').trim();
+            const raw = (localStorage.getItem(SYNC_API_URL_KEY) || DEFAULT_API_ENDPOINT || '').trim();
+            return raw.startsWith('http') ? raw : '';
         }
 
         function setSyncBadgeState(state, text) {
@@ -467,7 +462,7 @@
             clearTimeout(syncTimer);
             syncTimer = setTimeout(() => {
                 pushToCloud();
-            }, 600);
+            }, 100);
         }
 
         async function pushToCloud() {
@@ -476,8 +471,6 @@
             if (!email) return;
 
             const updatedAt = new Date().toISOString();
-            localStorage.setItem(SYNC_UPDATED_AT_KEY, updatedAt);
-
             const payload = {
                 email,
                 specialization,
@@ -486,6 +479,7 @@
                 updatedAt
             };
 
+            // Kích hoạt đồng bộ tức thì lên Firestore trong auth-guard.js
             window.dispatchEvent(new CustomEvent('tdtu:roadmap-changed', { detail: payload }));
 
             if (!apiUrl) {
@@ -503,9 +497,8 @@
                     },
                     body: JSON.stringify(payload)
                 });
-
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                setSyncBadgeState('synced', `Đã lưu • ${email}`);
+                setSyncBadgeState('synced', email);
                 updateLastSyncedLabel(updatedAt);
             } catch (err) {
                 console.error('Lỗi đẩy dữ liệu lên API:', err);
@@ -524,7 +517,8 @@
 
             if (!apiUrl) {
                 setSyncBadgeState('synced', email);
-                if (notifyUser) showToast('Đang dùng đồng bộ tự động qua tài khoản đăng nhập!');
+                window.dispatchEvent(new CustomEvent('tdtu:roadmap-changed'));
+                if (notifyUser) showToast(`Đã đồng bộ trực tiếp với Firebase (${email})`);
                 return;
             }
 
@@ -546,26 +540,17 @@
                 const remoteData = remote.data || remote;
 
                 if (remoteData && Array.isArray(remoteData.courses)) {
-                    const localTime = new Date(localStorage.getItem(SYNC_UPDATED_AT_KEY) || 0).getTime();
-                    const remoteTime = new Date(remoteData.updatedAt || Date.now()).getTime();
-
-                    if (notifyUser || remoteTime >= localTime || courses.length === 0) {
-                        courses = remoteData.courses;
-                        if (remoteData.specialization) {
-                            specialization = remoteData.specialization;
-                            syncSpecDropdownUI(specialization);
-                        }
-                        if (remoteData.updatedAt) {
-                            localStorage.setItem(SYNC_UPDATED_AT_KEY, remoteData.updatedAt);
-                            updateLastSyncedLabel(remoteData.updatedAt);
-                        }
-                        localStorage.setItem('tdtu_it_roadmap_v1', JSON.stringify(courses));
-                        localStorage.setItem('tdtu_it_spec_v1', specialization);
-                        renderAll();
-                        if (notifyUser) showToast(`Đã tải dữ liệu mới nhất từ ${email}`);
+                    courses = remoteData.courses;
+                    if (remoteData.specialization) {
+                        specialization = remoteData.specialization;
+                        syncSpecDropdownUI(specialization);
                     }
+                    localStorage.setItem('tdtu_it_roadmap_v1', JSON.stringify(courses));
+                    localStorage.setItem('tdtu_it_spec_v1', specialization);
+                    renderAll();
+                    if (notifyUser) showToast(`Đã tải dữ liệu mới nhất từ ${email}`);
                 }
-                setSyncBadgeState('synced', `Đã đồng bộ • ${email}`);
+                setSyncBadgeState('synced', email);
             } catch (err) {
                 console.error('Lỗi tải dữ liệu từ API:', err);
                 setSyncBadgeState('error', 'Mất kết nối API');
@@ -577,8 +562,7 @@
             const el = document.getElementById('lastSyncedTimeLabel');
             if (!el || !isoString) return;
             try {
-                const d = new Date(isoString);
-                el.textContent = d.toLocaleString('vi-VN');
+                el.textContent = new Date(isoString).toLocaleString('vi-VN');
             } catch (e) {
                 el.textContent = isoString;
             }
@@ -593,12 +577,14 @@
             const modal = document.getElementById('syncModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            modal.style.display = 'flex';
         }
 
         function closeSyncModal() {
             const modal = document.getElementById('syncModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            modal.style.display = 'none';
         }
 
         async function saveSyncSettingsAndPush() {
@@ -611,7 +597,8 @@
             }
 
             localStorage.setItem(SYNC_EMAIL_KEY, email);
-            localStorage.setItem(SYNC_API_URL_KEY, apiUrl);
+            if (apiUrl) localStorage.setItem(SYNC_API_URL_KEY, apiUrl);
+            else localStorage.removeItem(SYNC_API_URL_KEY);
 
             closeSyncModal();
             await pushToCloud();
@@ -719,7 +706,15 @@
             }
         });
 
-        async function initApp() {
+        // Đóng modal nhanh bằng phím ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeSyncModal();
+            }
+        });
+
+        function loadFromLocalStorage() {
             const saved = localStorage.getItem('tdtu_it_roadmap_v1');
             const savedSpec = localStorage.getItem('tdtu_it_spec_v1');
             if (savedSpec) {
@@ -736,13 +731,21 @@
             } else {
                 courses = JSON.parse(JSON.stringify(DEFAULT_COURSES));
             }
+        }
 
+        window.syncFromLocalStorageAndRender = function() {
+            loadFromLocalStorage();
+            renderAll();
+        };
+
+        function initApp() {
+            loadFromLocalStorage();
             renderAll();
 
             const email = getActiveUserEmail();
             if (email) {
                 setSyncBadgeState('synced', email);
-                await pullFromCloud(false);
+                if (getApiEndpoint()) pullFromCloud(false);
             } else {
                 setSyncBadgeState('idle', 'Chưa liên kết Email');
             }
@@ -826,10 +829,9 @@
                 }
             });
 
-            const displayEarned = earned;
-            const percent = totalTarget > 0 ? Math.min(100, Math.round((displayEarned / totalTarget) * 100)) : 0;
+            const percent = totalTarget > 0 ? Math.min(100, Math.round((earned / totalTarget) * 100)) : 0;
 
-            document.getElementById('earnedCredits').textContent = displayEarned;
+            document.getElementById('earnedCredits').textContent = earned;
             document.getElementById('creditPercentText').textContent = `${percent}%`;
             document.getElementById('creditProgressBar').style.width = `${percent}%`;
 
@@ -844,7 +846,9 @@
             if (gradedCredits > 0) {
                 const gpa = (weightedScoreSum / gradedCredits).toFixed(2);
                 gpaEl.textContent = gpa;
-                localStorage.setItem('tdtu_shared_gpa', gpa);
+                if (localStorage.getItem('tdtu_shared_gpa') !== gpa) {
+                    localStorage.setItem('tdtu_shared_gpa', gpa);
+                }
                 if (gpa >= 8.5) rankEl.textContent = 'Xuất sắc (Max TC)';
                 else if (gpa >= 8.0) rankEl.textContent = 'Giỏi (Mở trần)';
                 else if (gpa >= 7.0) rankEl.textContent = 'Khá (Đủ chuẩn)';
@@ -853,7 +857,9 @@
             } else {
                 gpaEl.textContent = '--';
                 rankEl.textContent = 'Mục tiêu ≥ 7.0';
-                localStorage.removeItem('tdtu_shared_gpa');
+                if (localStorage.getItem('tdtu_shared_gpa') !== null) {
+                    localStorage.removeItem('tdtu_shared_gpa');
+                }
             }
         }
 
@@ -863,7 +869,7 @@
             container.innerHTML = ieltsList.map(c => createCourseCardHTML(c, true, false)).join('');
         }
 
-        // Chỉ đưa vào mục môn nợ khi có điểm < 5.0 hoặc được chọn thủ công (OVERDUE)
+        // Chỉ đưa vào mục môn nợ khi có điểm < 5.0 hoặc chọn thủ công OVERDUE
         function getDebtCourses() {
             return courses.filter(c => {
                 if (c.semester === 'IELTS') return false;
@@ -885,7 +891,6 @@
                 { year: 4, badge: 'NĂM 4', title: 'Hoàn thiện & Tốt nghiệp (HK 7 • HK 8)', semIds: ['HK7', 'HK8'], isExtraYear: false }
             ];
 
-            // Chỉ hiện khối Năm 5+ (Học lại / Trả nợ) khi debtCourses.length > 0
             const debtCourses = getDebtCourses();
             const extraSemMap = {};
             const extraSemMeta = {};
@@ -1178,6 +1183,22 @@
             renderAll();
         }
 
+        function showCourseModal() {
+            const modal = document.getElementById('courseModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('courseModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modal.style.display = 'none';
+        }
+
         function openEditModal(event, id) {
             event.stopPropagation();
             const course = courses.find(c => c.id === id);
@@ -1219,9 +1240,8 @@
                 <div><span class="font-bold text-emerald-700">Mở khóa các môn sau:</span> ${unlockNames.length ? unlockNames.join(', ') : 'Không có'}</div>
             `;
 
-            const modal = document.getElementById('courseModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            showCourseModal();
+            setTimeout(() => document.getElementById('inputGrade')?.focus(), 30);
         }
 
         function openAddCourseModal() {
@@ -1239,29 +1259,24 @@
             document.getElementById('inputSemester').value = 'HK5';
             document.getElementById('modalDependencyInfo').innerHTML = `<div class="text-slate-500">Môn học thêm mới sẽ tự động cộng vào tổng tín chỉ tích lũy của học kỳ được chọn.</div>`;
 
-            const modal = document.getElementById('courseModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('courseModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            showCourseModal();
+            setTimeout(() => document.getElementById('inputName')?.focus(), 30);
         }
 
         function saveCourseEdit(event) {
-            event.preventDefault();
+            if (event) event.preventDefault();
             const id = document.getElementById('editCourseId').value;
             const status = document.getElementById('inputStatus').value;
-            const gradeVal = document.getElementById('inputGrade').value;
+            const gradeVal = document.getElementById('inputGrade').value.trim();
             const grade = gradeVal !== '' ? parseFloat(gradeVal) : null;
             const semester = document.getElementById('inputSemester').value;
+
+            let toastMsg = '';
 
             if (id === 'NEW') {
                 const code = document.getElementById('inputCode').value.trim() || 'TC_NEW';
                 const name = document.getElementById('inputName').value.trim();
-                const credits = parseInt(document.getElementById('inputCredits').value) || 0;
+                const credits = parseInt(document.getElementById('inputCredits').value, 10) || 0;
                 if (!name) {
                     showToast('Vui lòng nhập tên môn học!');
                     return;
@@ -1279,7 +1294,7 @@
                     backbone: false,
                     isCustom: true
                 });
-                showToast(`Đã thêm môn "${name}" vào ${semester}`);
+                toastMsg = `Đã thêm môn "${name}" vào ${semester}`;
             } else {
                 const course = courses.find(c => c.id === id);
                 if (course) {
@@ -1289,24 +1304,29 @@
                     if (course.isCustom) {
                         course.code = document.getElementById('inputCode').value.trim() || course.code;
                         course.name = document.getElementById('inputName').value.trim() || course.name;
-                        course.credits = parseInt(document.getElementById('inputCredits').value) || 0;
+                        course.credits = parseInt(document.getElementById('inputCredits').value, 10) || 0;
                     }
-                    showToast(`Đã cập nhật môn "${course.name}"`);
+                    toastMsg = (grade !== null && !isNaN(grade) && grade < 5.0)
+                        ? `Lưu ý: Điểm ${grade} (< 5.0) đã được đưa vào mục môn nợ!`
+                        : `Đã cập nhật môn "${course.name}"`;
                 }
             }
-            if (grade !== null && !isNaN(grade) && grade < 5.0) {
-                showToast(`Lưu ý: Điểm ${grade} (< 5.0) đã được đưa vào mục môn nợ!`);
-            }
-            saveToStorage();
+
+            // Đóng modal ngay lập tức & thoát về giao diện tổng quát
             closeModal();
+            selectedCourseId = null;
+
+            saveToStorage();
             renderAll();
+            if (toastMsg) showToast(toastMsg);
         }
 
         function deleteCustomCourse() {
             const id = document.getElementById('editCourseId').value;
             courses = courses.filter(c => c.id !== id);
-            saveToStorage();
             closeModal();
+            selectedCourseId = null;
+            saveToStorage();
             renderAll();
             showToast('Đã xóa môn học tùy chỉnh');
         }
@@ -1336,6 +1356,7 @@
                             specialization = parsed.specialization;
                             syncSpecDropdownUI(specialization);
                         }
+                        selectedCourseId = null;
                         saveToStorage();
                         renderAll();
                         showToast('Đã khôi phục dữ liệu lộ trình thành công!');
@@ -1365,52 +1386,27 @@
             showToast('Đã khôi phục về lộ trình 3 năm chuẩn!');
         }
 
+        let toastTimeout = null;
         function showToast(msg) {
             const toast = document.getElementById('toastBox');
             document.getElementById('toastMessage').textContent = msg;
             toast.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => {
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.add('translate-y-20', 'opacity-0');
-            }, 2800);
+            }, 2400);
         }
 
-        (function hookRoadmapCloudSync() {
-            const origSetItem = localStorage.setItem.bind(localStorage);
-            localStorage.setItem = function(key, value) {
-                origSetItem(key, value);
-                if (key === 'tdtu_it_roadmap_v1') {
-                    try {
-                        const latest = JSON.parse(value);
-                        if (Array.isArray(latest) && JSON.stringify(latest) !== JSON.stringify(courses)) {
-                            courses = latest;
-                            renderAll();
-                        }
-                    } catch (e) {}
-                } else if (key === 'tdtu_it_spec_v1' && value && value !== specialization) {
-                    specialization = value;
-                    syncSpecDropdownUI(specialization);
-                    renderAll();
-                } else if (key === 'tdtu_auth_email' || key === SYNC_EMAIL_KEY) {
-                    const email = getActiveUserEmail();
-                    if (email) {
-                        setSyncBadgeState('synced', email);
-                        pullFromCloud(false);
-                    }
-                }
-            };
-        })();
-
-        window.addEventListener('focus', () => {
-            if (getActiveUserEmail()) {
-                pullFromCloud(false);
-            }
-        });
-
-        window.onload = initApp;
+        // Khởi chạy ngay lập tức khi DOM sẵn sàng (nhanh hơn window.onload)
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
     <script>
         (function enableInstantPageSwitch() {
-            document.addEventListener('click', async (e) => {
+            document.addEventListener('click', (e) => {
                 const link = e.target.closest('a[href]');
                 if (!link) return;
                 const href = link.getAttribute('href');
