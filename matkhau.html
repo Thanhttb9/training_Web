@@ -156,10 +156,10 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                            <input type="password" id="new-password" minlength="6" placeholder="Nhập mật khẩu mới" required
+                           <input type="password" id="new-password" minlength="6" autocomplete="new-password" placeholder="Nhập mật khẩu mới" required
                                 class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
-                            <button type="button" onclick="toggleEye('new-password', 'eye-new-1')"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-tdtu-blue cursor-pointer">
+                            <input type="password" id="confirm-new-password" minlength="6" autocomplete="new-password" placeholder="Xác nhận lại mật khẩu mới" required
+                                class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
                                 <i id="eye-new-1" class="fa-regular fa-eye text-sm"></i>
                             </button>
                         </div>
