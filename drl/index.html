@@ -143,118 +143,127 @@
                             </div>
                         </div>
 
-                        <div class="sm:col-span-5 relative" id="category-dropdown-wrapper">
-                            <label class="block text-[11px] font-medium text-slate-500 mb-1">Thuộc Mục đánh giá</label>
-                            <input type="hidden" id="act-category" value="II">
-                        
-                            <!-- Nút hiển thị mục đang chọn -->
-                            <button type="button" id="category-trigger-btn" onclick="toggleCategoryDropdown(event)"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-tdtu-blue focus:outline-none focus:ring-2 focus:ring-tdtu-blue transition-all flex items-center justify-between gap-2 cursor-pointer">
-                                <span class="flex items-center gap-2 min-w-0">
-                                    <span id="category-trigger-icon" class="w-5 h-5 rounded-md bg-blue-100 text-tdtu-blue flex items-center justify-center shrink-0 text-[11px]">
-                                        <i class="fa-solid fa-graduation-cap"></i>
-                                    </span>
-                                    <span id="category-trigger-label" class="truncate">Mục II: Học tập &amp; Chuyên môn</span>
+                        <!-- Khung Đề xuất phân loại thông minh -->
+                        <div id="ai-suggestion-panel" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-3 transition-all duration-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-tdtu-blue flex items-center gap-1.5">
+                                    <i class="fa-solid fa-robot"></i>
+                                    <span id="ai-badge-text">Đề xuất phân loại theo quy định TDTU:</span>
                                 </span>
-                                <i id="category-trigger-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform duration-200 shrink-0"></i>
-                            </button>
-                        
-                            <!-- Danh sách 4 mục bung ra khi nhấn -->
-                            <div id="category-dropdown-menu"
-                                class="hidden absolute left-0 right-0 sm:w-[340px] mt-1.5 p-2 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-1.5 z-40">
-                        
-                                <!-- Mục II -->
-                                <button type="button" onclick="selectCategoryOption('II', true)" data-cat="II"
-                                    class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-blue-100 text-tdtu-blue flex items-center justify-center shrink-0">
-                                            <i class="fa-solid fa-graduation-cap text-sm"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-slate-800 truncate">Mục II: Học tập &amp; Chuyên môn</p>
-                                            <p class="text-[10px] text-slate-500 truncate">Workshop, Hội thảo, NCKH, Học thuật</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-tdtu-blue">Trần 20đ</span>
-                                        <i class="category-check-icon fa-solid fa-circle-check text-tdtu-blue text-sm hidden"></i>
-                                    </div>
-                                </button>
-                        
-                                <!-- Mục IV -->
-                                <button type="button" onclick="selectCategoryOption('IV', true)" data-cat="IV"
-                                    class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-                                            <i class="fa-solid fa-masks-theater text-sm"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-slate-800 truncate">Mục IV: Chính trị, Văn hóa, Phong trào</p>
-                                            <p class="text-[10px] text-slate-500 truncate">SHCD, Văn nghệ, Thể thao, Truyền thông</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700">Trần 20đ</span>
-                                        <i class="category-check-icon fa-solid fa-circle-check text-indigo-600 text-sm hidden"></i>
-                                    </div>
-                                </button>
-                        
-                                <!-- Mục V -->
-                                <button type="button" onclick="selectCategoryOption('V', true)" data-cat="V"
-                                    class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                                            <i class="fa-solid fa-hand-holding-heart text-sm"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-slate-800 truncate">Mục V: Cộng đồng, Xã hội, Tình nguyện</p>
-                                            <p class="text-[10px] text-slate-500 truncate">Hiến máu, Gây quỹ, Hỗ trợ Lễ tốt nghiệp</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">Trần 20đ</span>
-                                        <i class="category-check-icon fa-solid fa-circle-check text-emerald-600 text-sm hidden"></i>
-                                    </div>
-                                </button>
-                        
-                                <!-- Mục VII -->
-                                <button type="button" onclick="selectCategoryOption('VII', true)" data-cat="VII"
-                                    class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-                                            <i class="fa-solid fa-trophy text-sm"></i>
-                                        </div>
-                                        <div class="min-w-0">
-                                            <p class="text-xs font-bold text-slate-800 truncate">Mục VII: Điểm thưởng / Giải thưởng</p>
-                                            <p class="text-[10px] text-slate-500 truncate">Giấy khen, Huy chương, Giải cấp Khoa/Trường</p>
-                                        </div>
-                                    </div>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Trần 20đ</span>
-                                        <i class="category-check-icon fa-solid fa-circle-check text-amber-600 text-sm hidden"></i>
-                                    </div>
-                                </button>
+                                <div class="flex items-center gap-2">
+                                    <span id="classification-mode-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-tdtu-blue border border-blue-200">
+                                        Tự động nhận diện
+                                    </span>
+                                    <button type="button" id="btn-reauto-detect" onclick="forceAutoClassify()" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition flex items-center gap-1">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                        <span>Nhận diện lại</span>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
 
                             <p id="ai-reason-tag" class="text-[11px] text-slate-600 italic leading-relaxed">Đang chờ nhập tên hoạt động...</p>
 
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                                <div class="sm:col-span-5">
-                                    <label for="act-category" class="block text-[11px] font-medium text-slate-500 mb-1">Thuộc Mục đánh giá</label>
-                                    <select id="act-category" onchange="handleManualOverride('category')" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue transition-all duration-200">
-                                        <option value="II">Mục II: Học tập & Chuyên môn</option>
-                                        <option value="IV">Mục IV: Chính trị, Văn hóa, Phong trào</option>
-                                        <option value="V">Mục V: Cộng đồng, Xã hội, Tình nguyện</option>
-                                        <option value="VII">Mục VII: Điểm thưởng / Giải thưởng</option>
-                                    </select>
+                                <!-- Dropdown bung thẻ: Thuộc Mục đánh giá -->
+                                <div class="sm:col-span-5 relative" id="category-dropdown-wrapper">
+                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Thuộc Mục đánh giá</label>
+                                    <input type="hidden" id="act-category" value="II">
+
+                                    <button type="button" id="category-trigger-btn" onclick="toggleCategoryDropdown(event)"
+                                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:border-tdtu-blue focus:outline-none focus:ring-2 focus:ring-tdtu-blue transition-all flex items-center justify-between gap-2 cursor-pointer">
+                                        <span class="flex items-center gap-2 min-w-0">
+                                            <span id="category-trigger-icon" class="w-5 h-5 rounded-md bg-blue-100 text-tdtu-blue flex items-center justify-center shrink-0 text-[11px]">
+                                                <i class="fa-solid fa-graduation-cap"></i>
+                                            </span>
+                                            <span id="category-trigger-label" class="truncate">Mục II: Học tập &amp; Chuyên môn</span>
+                                        </span>
+                                        <i id="category-trigger-chevron" class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform duration-200 shrink-0"></i>
+                                    </button>
+
+                                    <div id="category-dropdown-menu"
+                                        class="hidden absolute left-0 right-0 sm:w-[340px] mt-1.5 p-2 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-1.5 z-40">
+
+                                        <!-- Mục II -->
+                                        <button type="button" onclick="selectCategoryOption('II', true)" data-cat="II"
+                                            class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <div class="w-8 h-8 rounded-lg bg-blue-100 text-tdtu-blue flex items-center justify-center shrink-0">
+                                                    <i class="fa-solid fa-graduation-cap text-sm"></i>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-slate-800 truncate">Mục II: Học tập &amp; Chuyên môn</p>
+                                                    <p class="text-[10px] text-slate-500 truncate">Workshop, Hội thảo, NCKH, Học thuật</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-tdtu-blue">Trần 20đ</span>
+                                                <i class="category-check-icon fa-solid fa-circle-check text-tdtu-blue text-sm hidden"></i>
+                                            </div>
+                                        </button>
+
+                                        <!-- Mục IV -->
+                                        <button type="button" onclick="selectCategoryOption('IV', true)" data-cat="IV"
+                                            class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                                                    <i class="fa-solid fa-masks-theater text-sm"></i>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-slate-800 truncate">Mục IV: Chính trị, Văn hóa, Phong trào</p>
+                                                    <p class="text-[10px] text-slate-500 truncate">SHCD, Văn nghệ, Thể thao, Truyền thông</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-700">Trần 20đ</span>
+                                                <i class="category-check-icon fa-solid fa-circle-check text-indigo-600 text-sm hidden"></i>
+                                            </div>
+                                        </button>
+
+                                        <!-- Mục V -->
+                                        <button type="button" onclick="selectCategoryOption('V', true)" data-cat="V"
+                                            class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                                    <i class="fa-solid fa-hand-holding-heart text-sm"></i>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-slate-800 truncate">Mục V: Cộng đồng, Xã hội, Tình nguyện</p>
+                                                    <p class="text-[10px] text-slate-500 truncate">Hiến máu, Gây quỹ, Hỗ trợ Lễ tốt nghiệp</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">Trần 20đ</span>
+                                                <i class="category-check-icon fa-solid fa-circle-check text-emerald-600 text-sm hidden"></i>
+                                            </div>
+                                        </button>
+
+                                        <!-- Mục VII -->
+                                        <button type="button" onclick="selectCategoryOption('VII', true)" data-cat="VII"
+                                            class="category-card w-full text-left flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                                                    <i class="fa-solid fa-trophy text-sm"></i>
+                                                </div>
+                                                <div class="min-w-0">
+                                                    <p class="text-xs font-bold text-slate-800 truncate">Mục VII: Điểm thưởng / Giải thưởng</p>
+                                                    <p class="text-[10px] text-slate-500 truncate">Giấy khen, Huy chương, Giải cấp Khoa/Trường</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex items-center gap-1.5 shrink-0">
+                                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Trần 20đ</span>
+                                                <i class="category-check-icon fa-solid fa-circle-check text-amber-600 text-sm hidden"></i>
+                                            </div>
+                                        </button>
+                                    </div>
                                 </div>
 
+                                <!-- Điểm cộng -->
                                 <div class="sm:col-span-3">
                                     <label for="act-points" class="block text-[11px] font-medium text-slate-500 mb-1">Điểm cộng</label>
                                     <input type="number" id="act-points" min="1" max="20" step="1" value="3" oninput="handleManualOverride('points')" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-tdtu-blue focus:outline-none focus:ring-2 focus:ring-tdtu-blue transition-all duration-200">
                                 </div>
 
+                                <!-- Check-in trực tiếp -->
                                 <div class="sm:col-span-4 flex flex-col justify-end">
                                     <label id="act-checkin-wrapper" class="flex items-center gap-2 cursor-pointer bg-white border border-slate-300 rounded-xl px-3 py-2 hover:bg-blue-50/50 transition-all duration-200 select-none">
                                         <input type="checkbox" id="act-checkin" checked onchange="handleManualOverride('checkin')" class="w-4 h-4 text-tdtu-blue rounded focus:ring-tdtu-blue">
@@ -336,7 +345,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC III (ĐÃ KHÔI PHỤC HEADER + DROPDOWN 5 THẺ TRỰC QUAN) -->
+                    <!-- MỤC III -->
                     <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80">
                         <div class="bg-blue-50/70 px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between rounded-t-2xl">
                             <div>
@@ -351,7 +360,6 @@
                         <div class="p-4 relative" id="compliance-dropdown-wrapper">
                             <input type="hidden" id="compliance-select" value="0">
 
-                            <!-- Hàng tiêu đề + Nút bấm dạng Dropdown giữ nguyên bố cục cũ -->
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <span class="text-sm font-semibold text-slate-700">Mức độ chấp hành quy chế:</span>
 
@@ -362,7 +370,6 @@
                                 </button>
                             </div>
 
-                            <!-- Danh sách 5 thẻ lựa chọn bung xuống khi click -->
                             <div id="compliance-dropdown-menu"
                                 class="hidden mt-3 p-2.5 bg-white rounded-2xl border border-slate-200 shadow-xl space-y-2 z-30 relative">
 
@@ -708,7 +715,6 @@
             }
         }
 
-        // Tự động cập nhật giao diện ngay khi auth-guard.js tải xong dữ liệu từ Firebase Firestore
         (function hookCloudSyncListener() {
             const origSetItem = localStorage.setItem.bind(localStorage);
             localStorage.setItem = function(key, value) {
@@ -838,37 +844,37 @@
             }
 
             const result = classifyActivityByName(val);
-            const catEl = document.getElementById('act-category');
             const ptsEl = document.getElementById('act-points');
             const chkEl = document.getElementById('act-checkin');
 
-            if (!manualOverrides.category || forceApply) selectCategoryOption(result.category,false);
+            if (!manualOverrides.category || forceApply) selectCategoryOption(result.category, false);
             if (!manualOverrides.points || forceApply) ptsEl.value = result.points;
             if (!manualOverrides.checkin || forceApply) chkEl.checked = result.isCheckIn;
 
             document.getElementById('ai-reason-tag').textContent = result.reason;
             syncClassificationModeBadge();
         }
+
         const CATEGORY_META = {
-    II:  { label: 'Mục II: Học tập & Chuyên môn', icon: 'fa-graduation-cap', badgeClass: 'bg-blue-100 text-tdtu-blue', activeCard: 'border-tdtu-blue bg-blue-50/80 ring-1 ring-blue-500/40' },
-    IV:  { label: 'Mục IV: Chính trị, Văn hóa, Phong trào', icon: 'fa-masks-theater', badgeClass: 'bg-indigo-100 text-indigo-700', activeCard: 'border-indigo-500 bg-indigo-50/80 ring-1 ring-indigo-500/40' },
-    V:   { label: 'Mục V: Cộng đồng, Xã hội, Tình nguyện', icon: 'fa-hand-holding-heart', badgeClass: 'bg-emerald-100 text-emerald-700', activeCard: 'border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-500/40' },
-    VII: { label: 'Mục VII: Điểm thưởng / Giải thưởng', icon: 'fa-trophy', badgeClass: 'bg-amber-100 text-amber-700', activeCard: 'border-amber-500 bg-amber-50/80 ring-1 ring-amber-500/40' }
-};
+            II:  { label: 'Mục II: Học tập & Chuyên môn', icon: 'fa-graduation-cap', badgeClass: 'bg-blue-100 text-tdtu-blue', activeCard: 'border-tdtu-blue bg-blue-50/80 ring-1 ring-blue-500/40' },
+            IV:  { label: 'Mục IV: Chính trị, Văn hóa, Phong trào', icon: 'fa-masks-theater', badgeClass: 'bg-indigo-100 text-indigo-700', activeCard: 'border-indigo-500 bg-indigo-50/80 ring-1 ring-indigo-500/40' },
+            V:   { label: 'Mục V: Cộng đồng, Xã hội, Tình nguyện', icon: 'fa-hand-holding-heart', badgeClass: 'bg-emerald-100 text-emerald-700', activeCard: 'border-emerald-500 bg-emerald-50/80 ring-1 ring-emerald-500/40' },
+            VII: { label: 'Mục VII: Điểm thưởng / Giải thưởng', icon: 'fa-trophy', badgeClass: 'bg-amber-100 text-amber-700', activeCard: 'border-amber-500 bg-amber-50/80 ring-1 ring-amber-500/40' }
+        };
 
-function toggleCategoryDropdown(event) {
-    if (event) event.stopPropagation();
-    const menu = document.getElementById('category-dropdown-menu');
-    const chevron = document.getElementById('category-trigger-chevron');
-    const isHidden = menu.classList.contains('hidden');
-    menu.classList.toggle('hidden', !isHidden);
-    chevron.classList.toggle('rotate-180', isHidden);
-}
+        function toggleCategoryDropdown(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('category-dropdown-menu');
+            const chevron = document.getElementById('category-trigger-chevron');
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !isHidden);
+            chevron.classList.toggle('rotate-180', isHidden);
+        }
 
-function selectCategoryOption(cat, isManual = true) {
+        function selectCategoryOption(cat, isManual = true) {
             const meta = CATEGORY_META[cat] || CATEGORY_META.II;
             document.getElementById('act-category').value = cat;
-        
+
             const labelEl = document.getElementById('category-trigger-label');
             const iconWrap = document.getElementById('category-trigger-icon');
             if (labelEl) labelEl.textContent = meta.label;
@@ -876,7 +882,7 @@ function selectCategoryOption(cat, isManual = true) {
                 iconWrap.className = `w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[11px] ${meta.badgeClass}`;
                 iconWrap.innerHTML = `<i class="fa-solid ${meta.icon}"></i>`;
             }
-        
+
             document.querySelectorAll('.category-card').forEach(card => {
                 const cardCat = card.getAttribute('data-cat');
                 const checkIcon = card.querySelector('.category-check-icon');
@@ -885,14 +891,14 @@ function selectCategoryOption(cat, isManual = true) {
                     (isSelected ? meta.activeCard : 'border-slate-200 bg-white hover:bg-slate-50');
                 if (checkIcon) checkIcon.classList.toggle('hidden', !isSelected);
             });
-        
+
             if (isManual) {
                 document.getElementById('category-dropdown-menu').classList.add('hidden');
                 document.getElementById('category-trigger-chevron').classList.remove('rotate-180');
                 handleManualOverride('category');
             }
         }
-        
+
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('category-dropdown-wrapper');
             const menu = document.getElementById('category-dropdown-menu');
@@ -902,6 +908,7 @@ function selectCategoryOption(cat, isManual = true) {
                 if (chevron) chevron.classList.remove('rotate-180');
             }
         });
+
         function fillQuickExample(text) {
             manualOverrides = { category: false, points: false, checkin: false };
             lastDetectedSignature = '';
@@ -1004,11 +1011,9 @@ function selectCategoryOption(cat, isManual = true) {
             document.getElementById('compliance-select').value = numericVal;
             syncComplianceDropdownUI(numericVal);
 
-            // Đóng menu sau khi chọn xong
             document.getElementById('compliance-dropdown-menu').classList.add('hidden');
             document.getElementById('compliance-trigger-chevron').classList.remove('rotate-180');
 
-            // Gọi hàm tính điểm gốc của trang ĐRL
             updateCompliance(numericVal);
         }
 
@@ -1040,7 +1045,6 @@ function selectCategoryOption(cat, isManual = true) {
             });
         }
 
-        // Tự động đóng menu nếu bấm ra ngoài vùng Mục III
         document.addEventListener('click', (e) => {
             const wrapper = document.getElementById('compliance-dropdown-wrapper');
             const menu = document.getElementById('compliance-dropdown-menu');
@@ -1310,6 +1314,7 @@ function selectCategoryOption(cat, isManual = true) {
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            selectCategoryOption('II', false);
             renderAll(true);
             setTimeout(syncSharedGPA, 150);
         });
@@ -1323,7 +1328,6 @@ function selectCategoryOption(cat, isManual = true) {
                 const href = link.getAttribute('href');
                 if (!href || href.startsWith('http') || href.startsWith('#')) return;
         
-                // Chỉ áp dụng cho link nội bộ giữa lotrinh và drl
                 if (href.includes('drl') || href.includes('lotrinh')) {
                     e.preventDefault();
                     document.body.style.opacity = '0.85';
