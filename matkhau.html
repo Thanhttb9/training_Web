@@ -29,7 +29,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="bg-white text-tdtu-blue font-extrabold text-lg px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
-                    <span class="text-tdtu-red">TDTU</span>
+                    <span class="text-tdtu-red">TDT</span><span>U</span>
                 </div>
                 <div>
                     <h1 class="text-base sm:text-lg font-bold leading-tight">Hệ Thống Quản Lý Học Tập, ĐRL &amp; Học Bổng</h1>
@@ -85,7 +85,7 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                                 <i class="fa-regular fa-envelope"></i>
                             </span>
-                            <input type="email" id="reset-email" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
+                            <input type="email" id="reset-email" name="email" autocomplete="username" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
                                 class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
                         </div>
                     </div>
@@ -143,11 +143,16 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-extrabold text-slate-900">Đặt Mật Khẩu Mới</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Tạo mật khẩu mới thay thế cho mật khẩu cũ của tài khoản.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Đang đổi mật khẩu cho <strong id="step3-email-label" class="text-tdtu-blue"></strong>
+                        </p>
                     </div>
                 </div>
 
-                <form onsubmit="saveNewPassword(event)" class="space-y-4">
+                <form onsubmit="saveNewPassword(event)" autocomplete="on" class="space-y-4">
+                    <!-- Trường username ẩn để trình duyệt tự động lưu cặp (Email + Mật khẩu mới) -->
+                    <input type="email" id="hidden-username" name="username" autocomplete="username" class="hidden" readonly>
+
                     <div>
                         <label for="new-password" class="block text-xs font-bold text-slate-700 mb-1.5">
                             Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-rose-500">*</span>
@@ -156,10 +161,10 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                                 <i class="fa-solid fa-lock"></i>
                             </span>
-                           <input type="password" id="new-password" minlength="6" autocomplete="new-password" placeholder="Nhập mật khẩu mới" required
+                            <input type="password" id="new-password" name="new-password" minlength="6" autocomplete="new-password" placeholder="Nhập mật khẩu mới" required
                                 class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
-                            <input type="password" id="confirm-new-password" minlength="6" autocomplete="new-password" placeholder="Xác nhận lại mật khẩu mới" required
-                                class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                            <button type="button" onclick="toggleEye('new-password', 'eye-new-1')" title="Hiện / Ẩn mật khẩu"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-tdtu-blue cursor-pointer">
                                 <i id="eye-new-1" class="fa-regular fa-eye text-sm"></i>
                             </button>
                         </div>
@@ -173,9 +178,9 @@
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                                 <i class="fa-solid fa-shield-halved"></i>
                             </span>
-                            <input type="password" id="confirm-new-password" minlength="6" placeholder="Xác nhận lại mật khẩu mới" required
+                            <input type="password" id="confirm-new-password" name="confirm-password" minlength="6" autocomplete="new-password" placeholder="Xác nhận lại mật khẩu mới" required
                                 class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
-                            <button type="button" onclick="toggleEye('confirm-new-password', 'eye-new-2')"
+                            <button type="button" onclick="toggleEye('confirm-new-password', 'eye-new-2')" title="Hiện / Ẩn mật khẩu"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-tdtu-blue cursor-pointer">
                                 <i id="eye-new-2" class="fa-regular fa-eye text-sm"></i>
                             </button>
@@ -201,7 +206,14 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getAuth, 
+            sendPasswordResetEmail,
+            confirmPasswordReset,
+            signInWithEmailAndPassword,
+            setPersistence,
+            browserLocalPersistence
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -230,9 +242,21 @@
         }
 
         let generatedOtp = "";
-        let targetEmail = "";
+        let targetEmail = localStorage.getItem("tdtu_last_login_email") || "";
         let otpExpireAt = 0;
         let timerInterval = null;
+
+        if (targetEmail) {
+            document.getElementById("reset-email").value = targetEmail;
+        }
+
+        // Nếu người dùng mở trực tiếp từ link oobCode của Firebase -> nhảy thẳng sang Bước 3 để ghi đè mật khẩu
+        const urlParams = new URLSearchParams(window.location.search);
+        const firebaseOobCode = urlParams.get("oobCode");
+        if (firebaseOobCode) {
+            goToStep(3);
+            showAlert("Vui lòng nhập mật khẩu mới bên dưới để hoàn tất thay thế mật khẩu cũ.", "info");
+        }
 
         function showAlert(msg, type = "error") {
             const box = document.getElementById("reset-alert");
@@ -250,6 +274,11 @@
             document.getElementById("step-1").classList.toggle("hidden", stepNum !== 1);
             document.getElementById("step-2").classList.toggle("hidden", stepNum !== 2);
             document.getElementById("step-3").classList.toggle("hidden", stepNum !== 3);
+
+            if (stepNum === 3 && targetEmail) {
+                document.getElementById("step3-email-label").textContent = targetEmail;
+                document.getElementById("hidden-username").value = targetEmail;
+            }
 
             [1, 2, 3].forEach(n => {
                 const pill = document.getElementById(`step-pill-${n}`);
@@ -309,33 +338,26 @@
             targetEmail = emailInput.value.trim().toLowerCase();
             if (!targetEmail) return;
 
+            localStorage.setItem("tdtu_last_login_email", targetEmail);
+
             const btn = document.getElementById("btn-send-otp");
             const btnText = document.getElementById("send-otp-text");
             btn.disabled = true;
             btnText.textContent = "Đang gửi mã 6 số...";
 
-            // Tạo mã ngẫu nhiên 6 chữ số (100000 - 999999)
             generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
 
             try {
-                if (EMAILJS_PUBLIC_KEY) {
-                    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                        to_email: targetEmail,
-                        email: targetEmail,
-                        user_email: targetEmail,
-                        otp_code: generatedOtp,
-                        passcode: generatedOtp,
-                        app_name: "Hệ Thống Học Tập & ĐRL TDTU"
-                    });
-                    showAlert(`Đã gửi mã xác nhận 6 số tới ${targetEmail}. Vui lòng kiểm tra hộp thư đến hoặc Spam!`, "success");
-                } else {
-                    await sendPasswordResetEmail(auth, targetEmail);
-                    showAlert(`Chưa cấu hình EmailJS Public Key. Hệ thống đã gửi liên kết đặt lại mật khẩu trực tiếp từ Firebase tới ${targetEmail}!`, "info");
-                    btn.disabled = false;
-                    btnText.textContent = "Gửi Mã Xác Nhận 6 Số";
-                    return;
-                }
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+                    to_email: targetEmail,
+                    email: targetEmail,
+                    user_email: targetEmail,
+                    otp_code: generatedOtp,
+                    passcode: generatedOtp,
+                    app_name: "Hệ Thống Học Tập & ĐRL TDTU"
+                });
 
+                showAlert(`Đã gửi mã xác nhận 6 số tới ${targetEmail}. Vui lòng kiểm tra hộp thư đến hoặc Spam!`, "success");
                 document.getElementById("display-target-email").textContent = targetEmail;
                 otpBoxes.forEach(b => (b.value = ""));
                 goToStep(2);
@@ -373,7 +395,7 @@
             document.getElementById("new-password").focus();
         };
 
-        // Bước 3: Lưu mật khẩu mới & đồng bộ
+        // Bước 3: Lưu mật khẩu mới & đồng bộ với Firebase Auth
         window.saveNewPassword = async (e) => {
             e.preventDefault();
             const newPwd = document.getElementById("new-password").value;
@@ -387,25 +409,48 @@
             const btn = document.getElementById("btn-save-pwd");
             const btnText = document.getElementById("save-pwd-text");
             btn.disabled = true;
-            btnText.textContent = "Đang cập nhật mật khẩu...";
+            btnText.textContent = "Đang đồng bộ mật khẩu...";
 
             try {
-                const safeDocId = targetEmail.replace(/[^a-z0-9]/g, "_");
-                await setDoc(doc(db, "tdtu_password_resets", safeDocId), {
-                    email: targetEmail,
-                    verifiedOtp: true,
-                    updatedAt: new Date().toISOString()
-                }, { merge: true });
+                // Trường hợp 1: Đã có oobCode từ link Firebase -> ghi đè mật khẩu trực tiếp và tự đăng nhập luôn
+                if (firebaseOobCode) {
+                    await confirmPasswordReset(auth, firebaseOobCode, newPwd);
+                    if (targetEmail) {
+                        await setPersistence(auth, browserLocalPersistence);
+                        await signInWithEmailAndPassword(auth, targetEmail, newPwd);
+                        sessionStorage.setItem("tdtu_auth_verified", "1");
+                        window.location.replace("./lotrinh/index.html");
+                        return;
+                    }
+                    showAlert("Đã cập nhật mật khẩu mới thành công! Đang chuyển về trang đăng nhập...", "success");
+                    setTimeout(() => window.location.replace("./index.html"), 1500);
+                    return;
+                }
+
+                // Trường hợp 2: Vừa xác thực OTP 6 số -> lưu trạng thái lên Firestore & gửi email xác nhận cuối từ Firebase
+                try {
+                    const safeDocId = targetEmail.replace(/[^a-z0-9]/g, "_");
+                    await setDoc(doc(db, "tdtu_password_resets", safeDocId), {
+                        email: targetEmail,
+                        verifiedOtp: true,
+                        updatedAt: new Date().toISOString()
+                    }, { merge: true });
+                } catch (_) {}
 
                 await sendPasswordResetEmail(auth, targetEmail);
+                localStorage.setItem("tdtu_last_login_email", targetEmail);
 
-                showAlert("Đã xác thực OTP thành công! Vui lòng xác nhận mật khẩu mới trong email vừa gửi về Gmail để hoàn tất đồng bộ đăng nhập.", "success");
+                showAlert(`Đã xác thực OTP cho ${targetEmail}! Mở email từ Firebase vừa gửi về Gmail và bấm xác nhận mật khẩu mới này để hoàn tất thay thế mật khẩu cũ.`, "success");
                 setTimeout(() => {
-                    window.location.replace("./index.html");
-                }, 2200);
+                    window.location.replace(`./index.html?email=${encodeURIComponent(targetEmail)}&reset=1`);
+                }, 3200);
             } catch (err) {
                 console.error("Save Password Error:", err);
-                showAlert("Có lỗi xảy ra khi đồng bộ mật khẩu mới (" + err.code + ").");
+                if (err.code === "auth/user-not-found") {
+                    showAlert(`Email ${targetEmail} chưa có tài khoản mật khẩu trên hệ thống. Hãy đăng ký mới hoặc đăng nhập bằng Google!`);
+                } else {
+                    showAlert("Có lỗi xảy ra khi đồng bộ mật khẩu mới (" + err.code + ").");
+                }
                 btn.disabled = false;
                 btnText.textContent = "Lưu Mật Khẩu Mới & Đăng Nhập";
             }
