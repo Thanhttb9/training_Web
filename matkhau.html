@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng Ký Tài Khoản - TDTU CNTT</title>
+    <title>Khôi Phục Mật Khẩu - TDTU CNTT</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="icon" type="image/svg+xml" href="./icon-tab.svg?v=6">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <link rel="icon" type="image/svg+xml" href="./icon-tab.svg?v=8">
     <link rel="apple-touch-icon" sizes="180x180" href="./icon-app.png?v=8">
     <link rel="apple-touch-icon" sizes="512x512" href="./icon-app.png?v=8">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,8 +16,21 @@
     <meta name="apple-mobile-web-app-title" content="TDTU CNTT">
     <script>
       (function () {
-        const pngUrl = "./icon-app.png?v=6";
+        const pngUrl = "./icon-app.png?v=8";
         const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.drawImage(img, 0, 0, 512, 512);
+          const dataUrl = canvas.toDataURL("image/png");
+          document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((el) => {
+            el.href = dataUrl;
+          });
+        };
         img.onerror = function () {
           const canvas = document.createElement("canvas");
           canvas.width = 512;
@@ -50,8 +64,188 @@
         }
     </script>
 </head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-<script type="module">
+    <!-- Header đồng bộ toàn hệ thống -->
+    <header class="bg-gradient-to-r from-tdtu-dark via-tdtu-blue to-tdtu-accent text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-white text-tdtu-blue font-extrabold text-lg px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
+                    <span class="text-tdtu-red">TDT</span><span>U</span>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold leading-tight">Hệ Thống Quản Lý Học Tập, ĐRL &amp; Học Bổng</h1>
+                    <p class="text-xs text-blue-100">Khoa Công nghệ thông tin • Chương trình Tiên tiến (2026–2027)</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Khung Khôi Phục Mật Khẩu 3 Bước -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-8 space-y-6">
+
+            <!-- Thanh tiến trình 3 bước -->
+            <div class="flex items-center justify-between text-[11px] font-bold">
+                <div id="step-pill-1" class="flex items-center gap-1.5 text-tdtu-blue">
+                    <span class="w-5 h-5 rounded-full bg-tdtu-blue text-white flex items-center justify-center text-[10px]">1</span>
+                    <span>Nhập Email</span>
+                </div>
+                <div class="flex-1 h-0.5 bg-slate-200 mx-2" id="step-line-1"></div>
+                <div id="step-pill-2" class="flex items-center gap-1.5 text-slate-400">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">2</span>
+                    <span>Mã 6 số</span>
+                </div>
+                <div class="flex-1 h-0.5 bg-slate-200 mx-2" id="step-line-2"></div>
+                <div id="step-pill-3" class="flex items-center gap-1.5 text-slate-400">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-[10px]">3</span>
+                    <span>Mật khẩu mới</span>
+                </div>
+            </div>
+
+            <!-- Hộp thông báo -->
+            <div id="reset-alert" class="hidden rounded-xl p-3 text-xs font-medium border"></div>
+
+            <!-- BƯỚC 1: NHẬP EMAIL & GỬI MÃ OTP 6 SỐ -->
+            <div id="step-1" class="space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-blue-50 text-tdtu-blue flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-envelope-circle-check"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Quên Mật Khẩu</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Nhập Gmail đã đăng ký để nhận mã xác nhận 6 chữ số.</p>
+                    </div>
+                </div>
+
+                <form onsubmit="sendOtpCode(event)" class="space-y-4">
+                    <div>
+                        <label for="reset-email" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Địa chỉ Email tài khoản <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <input type="email" id="reset-email" name="email" autocomplete="username" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
+                                class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-send-otp" class="w-full bg-tdtu-blue hover:bg-tdtu-dark text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span id="send-otp-text">Gửi Mã Xác Nhận 6 Số</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- BƯỚC 2: NHẬP MÃ XÁC NHẬN 6 SỐ -->
+            <div id="step-2" class="hidden space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Nhập Mã Xác Nhận</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Mã 6 số đã được gửi tới <strong id="display-target-email" class="text-tdtu-blue"></strong>
+                        </p>
+                    </div>
+                </div>
+
+                <form onsubmit="verifyOtpCode(event)" class="space-y-4">
+                    <div class="flex items-center justify-between gap-2" id="otp-inputs-group">
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-11 h-12 text-center text-lg font-extrabold rounded-xl border-2 border-slate-300 focus:border-tdtu-blue focus:outline-none" required>
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-11 h-12 text-center text-lg font-extrabold rounded-xl border-2 border-slate-300 focus:border-tdtu-blue focus:outline-none" required>
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-11 h-12 text-center text-lg font-extrabold rounded-xl border-2 border-slate-300 focus:border-tdtu-blue focus:outline-none" required>
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-11 h-12 text-center text-lg font-extrabold rounded-xl border-2 border-slate-300 focus:border-tdtu-blue focus:outline-none" required>
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-11 h-12 text-center text-lg font-extrabold rounded-xl border-2 border-slate-300 focus:border-tdtu-blue focus:outline-none" required>
+                        <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-11 h-12 text-center text-lg font-extrabold rounded-xl border-2 border-slate-300 focus:border-tdtu-blue focus:outline-none" required>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span>Hiệu lực mã: <strong id="otp-timer" class="text-rose-600">05:00</strong></span>
+                        <button type="button" onclick="resendOtp()" class="font-bold text-tdtu-blue hover:underline cursor-pointer">
+                            Gửi lại mã khác
+                        </button>
+                    </div>
+
+                    <button type="submit" class="w-full bg-tdtu-blue hover:bg-tdtu-dark text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Xác Nhận Mã 6 Số</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- BƯỚC 3: NHẬP MẬT KHẨU MỚI & ĐỒNG BỘ -->
+            <div id="step-3" class="hidden space-y-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-lock-open"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Đặt Mật Khẩu Mới</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Đang đổi mật khẩu cho <strong id="step3-email-label" class="text-tdtu-blue"></strong>
+                        </p>
+                    </div>
+                </div>
+
+                <form onsubmit="saveNewPassword(event)" autocomplete="on" class="space-y-4">
+                    <input type="email" id="hidden-username" name="username" autocomplete="username" class="hidden" readonly>
+
+                    <div>
+                        <label for="new-password" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Mật khẩu mới (tối thiểu 6 ký tự) <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                                <i class="fa-solid fa-lock"></i>
+                            </span>
+                            <input type="password" id="new-password" name="new-password" minlength="6" autocomplete="new-password" placeholder="Nhập mật khẩu mới" required
+                                class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                            <button type="button" onclick="toggleEye('new-password', 'eye-new-1')" title="Hiện / Ẩn mật khẩu"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-tdtu-blue cursor-pointer">
+                                <i id="eye-new-1" class="fa-regular fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="confirm-new-password" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Nhập lại mật khẩu mới <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </span>
+                            <input type="password" id="confirm-new-password" name="confirm-password" minlength="6" autocomplete="new-password" placeholder="Xác nhận lại mật khẩu mới" required
+                                class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                            <button type="button" onclick="toggleEye('confirm-new-password', 'eye-new-2')" title="Hiện / Ẩn mật khẩu"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-tdtu-blue cursor-pointer">
+                                <i id="eye-new-2" class="fa-regular fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-save-pwd" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span id="save-pwd-text">Lưu Mật Khẩu Mới &amp; Đăng Nhập</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Quay lại đăng nhập -->
+            <div class="text-center text-xs text-slate-600 pt-2 border-t border-slate-100">
+                <a href="./index.html" class="font-bold text-tdtu-blue hover:underline inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Quay lại trang Đăng nhập</span>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { 
             getAuth, 
@@ -91,7 +285,6 @@
         let timerInterval = null;
 
         function purgeOldPasswordArtifacts() {
-            // Xóa sạch các khóa cũ có thể liên quan đến mật khẩu/phiên cũ trước khi thay thế
             const keysToRemove = [];
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
@@ -248,7 +441,6 @@
             document.getElementById("new-password").focus();
         };
 
-        // Bước 3: Xóa dữ liệu mật khẩu cũ & thay thế bằng mật khẩu mới
         window.saveNewPassword = async (e) => {
             e.preventDefault();
             const newPwdInput = document.getElementById("new-password");
@@ -269,7 +461,6 @@
             try {
                 purgeOldPasswordArtifacts();
 
-                // Nếu mở từ link đặt lại mật khẩu của Firebase (có oobCode): ghi đè trực tiếp mật khẩu mới và xóa mật khẩu cũ trên Auth
                 if (firebaseOobCode) {
                     const resolvedEmail = await confirmPasswordReset(auth, firebaseOobCode, newPwd);
                     const finalEmail = (resolvedEmail || targetEmail || "").trim().toLowerCase();
@@ -292,7 +483,6 @@
                     return;
                 }
 
-                // Nếu xác thực OTP 6 số xong: ghi nhận yêu cầu thay thế mật khẩu mới & gửi email xác nhận cuối từ Firebase
                 try {
                     const safeDocId = targetEmail.replace(/[^a-z0-9]/g, "_");
                     await setDoc(doc(db, "tdtu_password_resets", safeDocId), {
@@ -341,3 +531,5 @@
             }
         };
     </script>
+</body>
+</html>
