@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  
+  <polygon points="256,36 476,134 256,232 36,134" fill="#38BDF8" />
+  <path d="M116,182 v82 c0,40 62,72 140,72 s140,-32 140,-72 v-82 l-140,62 z" fill="#0284C7" />
+  <rect x="456" y="134" width="20" height="120" rx="10" fill="#FACC15" />
+  <circle cx="466" cy="264" r="18" fill="#FACC15" />
+  
+  <text x="256" y="468" text-anchor="middle" font-family="Inter, -apple-system, Arial, sans-serif" font-weight="900" font-size="148" letter-spacing="-2">
+    <tspan fill="#38BDF8">TDT</tspan><tspan fill="#F43F5E">U</tspan>
+  </text>
+</svg>
