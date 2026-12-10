@@ -62,7 +62,12 @@ if (!window.__tdtuProtoHooked) {
     window.__tdtuProtoHooked = true;
     const rawSetItem = Storage.prototype.setItem;
     const rawRemoveItem = Storage.prototype.removeItem;
-    const ignoredKeys = new Set(['tdtu_auth_email', 'tdtu_sync_user_email', 'tdtu_it_roadmap_updated_at']);
+    const ignoredKeys = new Set([
+        'tdtu_auth_email',
+        'tdtu_sync_user_email',
+        'tdtu_last_login_email',
+        'tdtu_it_roadmap_updated_at'
+    ]);
 
     Storage.prototype.setItem = function(key, value) {
         rawSetItem.call(this, key, value);
@@ -83,10 +88,16 @@ function applyCloudStorageToLocal(cloudStorage) {
     if (!cloudStorage || typeof cloudStorage !== 'object') return false;
     isSyncingFromCloud = true;
     let hasChanged = false;
+    const protectedKeys = new Set([
+        'tdtu_auth_email',
+        'tdtu_sync_user_email',
+        'tdtu_last_login_email',
+        'tdtu_it_roadmap_updated_at'
+    ]);
 
     try {
         Object.keys(cloudStorage).forEach((key) => {
-            if (key.startsWith('tdtu_') && localStorage.getItem(key) !== cloudStorage[key]) {
+            if (key.startsWith('tdtu_') && !protectedKeys.has(key) && localStorage.getItem(key) !== cloudStorage[key]) {
                 localStorage.setItem(key, cloudStorage[key]);
                 hasChanged = true;
             }
@@ -94,7 +105,7 @@ function applyCloudStorageToLocal(cloudStorage) {
 
         for (let i = localStorage.length - 1; i >= 0; i--) {
             const k = localStorage.key(i);
-            if (k && k.startsWith('tdtu_') && k !== 'tdtu_auth_email' && k !== 'tdtu_sync_user_email' && k !== 'tdtu_it_roadmap_updated_at' && !(k in cloudStorage)) {
+            if (k && k.startsWith('tdtu_') && !protectedKeys.has(k) && !(k in cloudStorage)) {
                 localStorage.removeItem(k);
                 hasChanged = true;
             }
@@ -129,9 +140,10 @@ function scheduleFirestorePush(immediate = false) {
 
 async function pushAllLocalStorageToCloud(docRef, email) {
     const allData = {};
+    const excludedKeys = new Set(['tdtu_auth_email', 'tdtu_sync_user_email', 'tdtu_last_login_email']);
     for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('tdtu_') && k !== 'tdtu_auth_email' && k !== 'tdtu_sync_user_email') {
+        if (k && k.startsWith('tdtu_') && !excludedKeys.has(k)) {
             allData[k] = localStorage.getItem(k);
         }
     }
@@ -181,6 +193,7 @@ onAuthStateChanged(auth, async (user) => {
     isSyncingFromCloud = true;
     localStorage.setItem('tdtu_auth_email', activeUserEmail);
     localStorage.setItem('tdtu_sync_user_email', activeUserEmail);
+    localStorage.setItem('tdtu_last_login_email', activeUserEmail);
     isSyncingFromCloud = false;
 
     updateHeaderSyncBadge('synced', activeUserEmail);
