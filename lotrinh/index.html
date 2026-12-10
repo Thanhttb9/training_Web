@@ -4,13 +4,36 @@
     <meta charset="UTF-8"> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lộ Trình Tốt Nghiệp 3 Năm - CNTT TDTU (26H503)</title>
-    <link rel="icon" type="image/svg+xml" href="../icon-tab.svg?v=4">
-    <link rel="apple-touch-icon" sizes="180x180" href="../icon-app.png?v=4">
-    <link rel="apple-touch-icon" href="../icon-app.svg?v=4">
+    <link rel="icon" type="image/svg+xml" href="../icon-tab.svg?v=6">
+    <link rel="apple-touch-icon" sizes="180x180" href="../icon-app.png?v=6">
+    <link rel="apple-touch-icon" sizes="512x512" href="../icon-app.png?v=6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="TDTU CNTT">
-    <link rel="icon" type="image/svg+xml" href="../icon-tab.svg">
-    <link rel="apple-touch-icon" href="../icon-app.svg">
-    <meta name="apple-mobile-web-app-title" content="TDTU CNTT"> 
+    <script>
+      (function () {
+        const pngUrl = "../icon-app.png?v=6";
+        const img = new Image();
+        img.onerror = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.fillStyle = "#004A99";
+          ctx.font = "900 112px Inter, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("TDTU", 256, 265);
+          const dataUrl = canvas.toDataURL("image/png");
+          document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((el) => {
+            el.href = dataUrl;
+          });
+        };
+        img.src = pngUrl;
+      })();
+    </script>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
