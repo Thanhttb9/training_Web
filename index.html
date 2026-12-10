@@ -60,7 +60,7 @@
             <!-- Hộp thông báo lỗi / thành công -->
             <div id="auth-alert" class="hidden rounded-xl p-3 text-xs font-medium border bg-rose-50 text-rose-700 border-rose-200"></div>
 
-            <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+            <form onsubmit="handleAuthSubmit(event)" autocomplete="on" class="space-y-4">
                 <div>
                     <label for="email-input" class="block text-xs font-bold text-slate-700 mb-1.5">
                         Địa chỉ Email / Tên đăng nhập <span class="text-rose-500">*</span>
@@ -69,7 +69,7 @@
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                             <i class="fa-regular fa-envelope"></i>
                         </span>
-                        <input type="email" id="email-input" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
+                        <input type="email" id="email-input" name="email" autocomplete="username" placeholder="VD: sv.26xxxx@student.tdtu.edu.vn" required
                             class="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
                             <i class="fa-solid fa-lock"></i>
                         </span>
-                        <input type="password" id="password-input" minlength="6" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required
+                        <input type="password" id="password-input" name="password" minlength="6" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required
                             class="w-full rounded-xl border border-slate-300 pl-10 pr-11 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
                         <button type="button" onclick="togglePwd(event)" title="Hiện / Ẩn mật khẩu"
                             class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-tdtu-blue hover:bg-slate-100 transition cursor-pointer">
@@ -96,7 +96,7 @@
                         <input type="checkbox" id="remember-check" checked class="w-4 h-4 text-tdtu-blue rounded">
                         <span>Ghi nhớ đăng nhập</span>
                     </label>
-                    <a href="./matkhau.html" class="font-semibold text-tdtu-blue hover:underline">
+                    <a href="./matkhau.html" onclick="saveEmailBeforeReset()" class="font-semibold text-tdtu-blue hover:underline">
                         Quên mật khẩu?
                     </a>
                 </div>
@@ -136,7 +136,6 @@
             signInWithEmailAndPassword,
             signInWithPopup, 
             GoogleAuthProvider, 
-            sendPasswordResetEmail,
             onAuthStateChanged, 
             setPersistence, 
             browserLocalPersistence, 
@@ -159,6 +158,15 @@
         const params = new URLSearchParams(window.location.search);
         const targetUrl = params.get("redirect") || "./lotrinh/index.html";
 
+        // Tự động điền lại email đã lưu hoặc email vừa đổi mật khẩu/đăng ký
+        const savedEmail = params.get("email") || localStorage.getItem("tdtu_last_login_email") || "";
+        if (savedEmail) {
+            document.getElementById("email-input").value = savedEmail;
+        }
+        if (params.get("reset") === "1") {
+            showAlert("Vui lòng kiểm tra email từ Firebase để xác nhận mật khẩu mới, sau đó đăng nhập lại tại đây.", true);
+        }
+
         function showAlert(msg, isSuccess = false) {
             const alertBox = document.getElementById('auth-alert');
             if (!alertBox) return;
@@ -168,6 +176,11 @@
                 : 'rounded-xl p-3 text-xs font-medium border bg-rose-50 text-rose-700 border-rose-200';
             alertBox.classList.remove('hidden');
         }
+
+        window.saveEmailBeforeReset = () => {
+            const val = document.getElementById('email-input').value.trim();
+            if (val) localStorage.setItem("tdtu_last_login_email", val);
+        };
 
         // Bật / tắt hiển thị mật khẩu
         window.togglePwd = (e) => {
@@ -192,6 +205,7 @@
                 sessionStorage.setItem("tdtu_auth_verified", "1");
                 localStorage.setItem("tdtu_auth_email", cleanEmail);
                 localStorage.setItem("tdtu_sync_user_email", cleanEmail);
+                localStorage.setItem("tdtu_last_login_email", cleanEmail);
                 window.location.replace(targetUrl);
             } else {
                 sessionStorage.removeItem("tdtu_auth_verified");
@@ -201,7 +215,7 @@
         // Đăng nhập bằng Email & Mật khẩu
         window.handleAuthSubmit = async (e) => {
             e.preventDefault();
-            const email = document.getElementById('email-input').value.trim();
+            const email = document.getElementById('email-input').value.trim().toLowerCase();
             const pwd = document.getElementById('password-input').value;
             const remember = document.getElementById('remember-check').checked;
             const btn = document.getElementById('submit-btn');
@@ -217,13 +231,18 @@
                 await setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
                 const cred = await signInWithEmailAndPassword(auth, email, pwd);
                 if (cred.user) {
+                    if (remember) {
+                        localStorage.setItem("tdtu_last_login_email", email);
+                    } else {
+                        localStorage.removeItem("tdtu_last_login_email");
+                    }
                     sessionStorage.setItem("tdtu_auth_verified", "1");
                     window.location.replace(targetUrl);
                 }
             } catch (err) {
                 console.error("Login Error:", err.code, err.message);
                 if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-                    showAlert('Sai địa chỉ Email hoặc Mật khẩu! Nếu bạn tạo tài khoản bằng Google thì hãy bấm nút Google bên dưới.');
+                    showAlert('Sai địa chỉ Email hoặc Mật khẩu! Nếu bạn vừa đổi mật khẩu, hãy đảm bảo đã bấm xác nhận trong email của Firebase.');
                 } else if (err.code === 'auth/invalid-email') {
                     showAlert('Định dạng địa chỉ Email không hợp lệ.');
                 } else if (err.code === 'auth/too-many-requests') {
@@ -248,6 +267,8 @@
                     btnGoogle.disabled = true;
                     const result = await signInWithPopup(auth, googleProvider);
                     if (result.user) {
+                        const cleanEmail = (result.user.email || '').trim().toLowerCase();
+                        localStorage.setItem("tdtu_last_login_email", cleanEmail);
                         sessionStorage.setItem("tdtu_auth_verified", "1");
                         window.location.replace(targetUrl);
                     }
@@ -263,22 +284,6 @@
                 }
             });
         }
-
-        // Quên mật khẩu
-        window.resetPwd = async () => {
-            const email = document.getElementById('email-input').value.trim();
-            if (!email) {
-                showAlert('Vui lòng nhập Email của bạn vào ô phía trên trước khi bấm Quên mật khẩu.');
-                document.getElementById('email-input').focus();
-                return;
-            }
-            try {
-                await sendPasswordResetEmail(auth, email);
-                showAlert('Đã gửi email đặt lại mật khẩu tới ' + email + '. Hãy kiểm tra hộp thư (cả mục Spam).', true);
-            } catch (err) {
-                showAlert('Không thể gửi email khôi phục (' + err.code + '). Kiểm tra lại địa chỉ Email!');
-            }
-        };
     </script>
 </body>
 </html>
