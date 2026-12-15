@@ -31,7 +31,9 @@ const db = initializeFirestore(app, {
 const path = window.location.pathname;
 const isInDrl = path.includes('/drl/');
 const isInLotrinh = path.includes('/lotrinh/');
-const loginUrl = (isInDrl || isInLotrinh) ? '../index.html' : './index.html';
+const isInGpa = path.includes('/gpa/');
+const isSubPage = isInDrl || isInLotrinh || isInGpa;
+const loginUrl = isSubPage ? '../index.html' : './index.html';
 
 if (sessionStorage.getItem('tdtu_auth_verified') !== '1') {
     document.documentElement.style.visibility = 'hidden';
@@ -179,6 +181,7 @@ onAuthStateChanged(auth, async (user) => {
 
         let currentPath = './lotrinh/index.html';
         if (isInDrl) currentPath = './drl/index.html';
+        else if (isInGpa) currentPath = './gpa/index.html';
         window.location.replace(`${loginUrl}?redirect=${encodeURIComponent(currentPath)}`);
         return;
     }
@@ -220,6 +223,12 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 window.addEventListener('tdtu:roadmap-changed', () => {
+    if (activeUserDocRef) {
+        scheduleFirestorePush(true);
+    }
+});
+
+window.addEventListener('tdtu:gpa-updated', () => {
     if (activeUserDocRef) {
         scheduleFirestorePush(true);
     }
