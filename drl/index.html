@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -130,6 +129,7 @@
             </div>
         </div>
     </header>
+
     <!-- Ngăn kéo Menu trượt kiểu Drawer (Đồng bộ với lotrinh/index.html) -->
     <div id="menuDrawerBackdrop" onclick="closeMenuDrawer()"
         class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-250">
@@ -819,6 +819,49 @@
         </div>
     </main>
 
+    <!-- Modal Thông tin sinh viên -->
+    <div id="profile-modal" onclick="if(event.target === this) closeProfileModal()"
+        class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 text-slate-800">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Thông tin sinh viên</h3>
+                <button type="button" onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-700 p-1 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Khóa / Năm học</label>
+                    <input type="text" id="input-student-year"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Khoa / Ngành</label>
+                    <input type="text" id="input-student-faculty"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Hệ đào tạo</label>
+                    <input type="text" id="input-student-program"
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Màu chấm trạng thái</label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="selectProfileColor('emerald')" data-color="emerald" class="color-choice w-6 h-6 rounded-full bg-emerald-500 cursor-pointer"></button>
+                        <button type="button" onclick="selectProfileColor('blue')" data-color="blue" class="color-choice w-6 h-6 rounded-full bg-tdtu-blue cursor-pointer"></button>
+                        <button type="button" onclick="selectProfileColor('red')" data-color="red" class="color-choice w-6 h-6 rounded-full bg-rose-500 cursor-pointer"></button>
+                        <button type="button" onclick="selectProfileColor('amber')" data-color="amber" class="color-choice w-6 h-6 rounded-full bg-amber-500 cursor-pointer"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" onclick="closeProfileModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">Hủy</button>
+                <button type="button" onclick="saveStudentProfile()" class="bg-tdtu-blue hover:bg-tdtu-dark text-white text-xs font-bold px-5 py-2 rounded-xl cursor-pointer">Lưu</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Xác Nhận Xóa Tất Cả -->
     <div id="clear-modal" onclick="if(event.target===this) closeClearModal()" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
@@ -835,6 +878,75 @@
             </div>
         </div>
     </div>
+
+    <script>
+        (function () {
+            if (window.__tdtuProfileModalBound) return;
+            window.__tdtuProfileModalBound = true;
+
+            const DEFAULT_PROFILE = { year: 'SV Năm 1', faculty: 'Khoa CNTT', program: 'Chương trình Tiên tiến', color: 'emerald' };
+            const DOT_MAP = { emerald: 'bg-emerald-400', blue: 'bg-blue-400', red: 'bg-rose-500', amber: 'bg-amber-400' };
+            let profileState = { ...DEFAULT_PROFILE };
+            let pickedColor = 'emerald';
+
+            function readStorage(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+            function writeStorage(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
+            function renderProfile() {
+                const yEl = document.getElementById('display-student-year');
+                const fEl = document.getElementById('display-student-faculty');
+                const pEl = document.getElementById('display-student-program');
+                if (yEl) yEl.textContent = profileState.year;
+                if (fEl) fEl.textContent = profileState.faculty;
+                if (pEl) pEl.textContent = profileState.program;
+                const dotEl = document.getElementById('student-status-dot');
+                if (dotEl) dotEl.className = `w-2 h-2 rounded-full ${DOT_MAP[profileState.color] || DOT_MAP.emerald}`;
+            }
+
+            window.selectProfileColor = function (colorKey) {
+                pickedColor = colorKey;
+                document.querySelectorAll('#profile-modal .color-choice').forEach(btn => {
+                    const active = btn.getAttribute('data-color') === colorKey;
+                    btn.classList.toggle('ring-2', active);
+                    btn.classList.toggle('ring-offset-2', active);
+                    btn.classList.toggle('ring-slate-400', active);
+                });
+            };
+
+            window.openProfileModal = function () {
+                document.getElementById('input-student-year').value = profileState.year;
+                document.getElementById('input-student-faculty').value = profileState.faculty;
+                document.getElementById('input-student-program').value = profileState.program;
+                window.selectProfileColor(profileState.color || 'emerald');
+                document.getElementById('profile-modal').classList.remove('hidden');
+            };
+
+            window.closeProfileModal = function () {
+                document.getElementById('profile-modal').classList.add('hidden');
+            };
+
+            window.saveStudentProfile = function () {
+                profileState = {
+                    year: document.getElementById('input-student-year').value.trim() || DEFAULT_PROFILE.year,
+                    faculty: document.getElementById('input-student-faculty').value.trim() || DEFAULT_PROFILE.faculty,
+                    program: document.getElementById('input-student-program').value.trim() || DEFAULT_PROFILE.program,
+                    color: pickedColor
+                };
+                writeStorage('tdtu-student-profile', JSON.stringify(profileState));
+                renderProfile();
+                window.dispatchEvent(new CustomEvent('tdtu:profile-updated', { detail: profileState }));
+                window.closeProfileModal();
+            };
+
+            window.addEventListener('DOMContentLoaded', () => {
+                const saved = readStorage('tdtu-student-profile');
+                if (saved) {
+                    try { profileState = { ...DEFAULT_PROFILE, ...JSON.parse(saved) }; } catch (e) {}
+                }
+                renderProfile();
+            });
+        })();
+    </script>
 
     <script>
         // =========================================================================
@@ -880,6 +992,7 @@
             if (e.key === 'Escape') {
                 closeMenuDrawer();
                 closeClearModal();
+                if (typeof closeProfileModal === 'function') closeProfileModal();
             }
         });
 
@@ -1326,7 +1439,6 @@
             appState.isClassLeader = document.getElementById('is-class-leader').checked;
             if (!skipSave) saveState();
 
-            // Mục II
             const gpaInfo = getGpaPoints(appState.gpa);
             const actII_raw = appState.activities.filter(a => a.category === 'II').reduce((sum, a) => sum + a.points, 0);
             const rawII = gpaInfo.points + actII_raw;
@@ -1344,24 +1456,20 @@
             document.getElementById('score-badge-II').textContent = `${finalII} / 20 đ`;
             document.getElementById('raw-note-II').textContent = rawII > 20 ? `(Tích lũy ${rawII}đ, chốt trần 20đ)` : '';
 
-            // Mục III
             const finalIII = Math.min(20, Math.max(0, appState.compliancePoints));
             const badgeIII = document.getElementById('score-badge-III');
             if (badgeIII) badgeIII.textContent = `${finalIII} / 20 đ`;
 
-            // Mục IV
             const rawIV = appState.activities.filter(a => a.category === 'IV').reduce((sum, a) => sum + a.points, 0);
             const finalIV = Math.min(20, rawIV);
             document.getElementById('score-badge-IV').textContent = `${finalIV} / 20 đ`;
             document.getElementById('raw-note-IV').textContent = rawIV > 20 ? `(Tích lũy ${rawIV}đ, chốt trần 20đ)` : '';
 
-            // Mục V
             const rawV = appState.activities.filter(a => a.category === 'V').reduce((sum, a) => sum + a.points, 0);
             const finalV = Math.min(20, rawV);
             document.getElementById('score-badge-V').textContent = `${finalV} / 20 đ`;
             document.getElementById('raw-note-V').textContent = rawV > 20 ? `(Tích lũy ${rawV}đ, chốt trần 20đ)` : '';
 
-            // Mục VI
             const checkInCount = appState.activities.filter(a => a.isCheckIn).length;
             let checkInPoints = 0;
             let tierText = 'Chưa đạt mốc 7 buổi (0đ)';
@@ -1389,12 +1497,10 @@
             tierBadgeEl.className = tierClass;
             document.getElementById('checkin-progress-bar').style.width = `${Math.min(100, (checkInCount / 10) * 100)}%`;
 
-            // Mục VII
             const rawVII = appState.activities.filter(a => a.category === 'VII').reduce((sum, a) => sum + a.points, 0);
             const finalVII = Math.min(20, rawVII);
             document.getElementById('score-badge-VII').textContent = `${finalVII} / 20 đ`;
 
-            // Tổng điểm ĐRL
             const totalDRL = Math.min(100, finalII + finalIII + finalIV + finalV + finalVI + finalVII);
             document.getElementById('total-drl-display').textContent = totalDRL;
             document.getElementById('total-drl-bar').style.width = `${totalDRL}%`;
