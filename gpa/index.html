@@ -76,7 +76,7 @@
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
 
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
-        <div class="max-w-5xl mx-auto px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
+        <div class="max-w-[1440px] mx-auto px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="bg-white font-extrabold text-sm px-2.5 py-1 rounded-lg shadow-2xs shrink-0">
                     <span class="text-tdtu-red">TDTU</span>
@@ -86,9 +86,9 @@
                         <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
                             Tính Điểm GPA &amp; Mục Tiêu
                         </h1>
-                        <span class="inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0">
+                        <span class="hidden md:inline-flex items-center gap-1.5 bg-slate-800 text-white border border-slate-700 text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0">
                             <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-                            <span id="syncStatusText" class="text-white truncate max-w-[160px] sm:max-w-[220px]">Đang tải tài khoản...</span>
+                            <span id="syncStatusText" class="text-white truncate max-w-[220px]">Đang tải tài khoản...</span>
                         </span>
                     </div>
                     <p class="text-[11px] text-slate-400 truncate">
@@ -201,7 +201,7 @@
         </div>
     </aside>
 
-    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-grow space-y-5">
+    <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex-grow space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1 lg:w-[430px] shrink-0" role="tablist">
                 <button type="button" id="tab-btn-course" onclick="switchTab('course')" role="tab" aria-selected="true"
