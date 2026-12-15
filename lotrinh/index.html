@@ -115,28 +115,43 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- Header & Dashboard Thống Kê -->
+   <!-- Header & Dashboard Thống Kê -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
         <div class="max-w-[1600px] mx-auto px-2.5 py-2 sm:px-6 sm:py-2.5">
-            <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                <div class="flex items-center gap-2">
-                    <div class="bg-white text-tdtu-blue font-extrabold text-sm sm:text-lg px-3 py-1 rounded-xl shadow-sm tracking-tight flex items-center gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-white text-tdtu-blue font-extrabold text-sm sm:text-base px-2.5 py-1 rounded-lg shadow-2xs shrink-0">
                         <span class="text-tdtu-red">TDTU</span>
                     </div>
 
-                    <button onclick="openSyncModal()" id="cloudSyncBadge" title="Cấu hình & Đồng bộ dữ liệu qua Email"
-                        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] px-2.5 py-1.5 rounded-lg transition cursor-pointer">
-                        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-                        <span id="syncStatusText" class="text-slate-200 font-medium max-w-[140px] sm:max-w-[220px] truncate">Đang kết nối...</span>
-                        <i class="fa-solid fa-cloud-arrow-up text-blue-400 text-[11px]"></i>
-                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
+                                Lộ Trình Học Tập CNTT
+                            </h1>
+                            <button onclick="openSyncModal()" id="cloudSyncBadge" title="Cấu hình & Đồng bộ dữ liệu qua Email"
+                                class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] px-2.5 py-0.5 rounded-full transition cursor-pointer shrink-0">
+                                <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                                <span id="syncStatusText" class="text-slate-200 font-medium max-w-[180px] truncate">Đang kết nối...</span>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate">
+                            <span id="display-student-year">SV Năm 1</span> • <span id="display-student-faculty">Khoa CNTT</span> • <span id="display-student-program">Chương trình Tiên tiến</span>
+                        </p>
+                    </div>
                 </div>
 
-                <!-- Nút Menu 3 gạch -->
-                <div class="flex items-center shrink-0">
+                <!-- Nút Hồ sơ & Menu 3 gạch -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openProfileModal()" title="Sửa thông tin sinh viên"
+                        class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                        <span id="student-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Hồ sơ</span>
+                    </button>
+
                     <button type="button" onclick="openMenuDrawer()" title="Mở menu chức năng"
                         class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white flex items-center justify-center transition cursor-pointer active:scale-95">
-                        <i class="fa-solid fa-bars text-base"></i>
+                        <i class="fa-solid fa-bars text-sm"></i>
                     </button>
                 </div>
             </div>
