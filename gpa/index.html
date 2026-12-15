@@ -86,8 +86,9 @@
                         <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
                             Tính Điểm GPA &amp; Mục Tiêu
                         </h1>
-                        <span id="syncStatusText" class="hidden sm:inline-block text-[11px] text-emerald-400 bg-slate-800 border border-slate-700 px-2 py-0.5 rounded-full truncate max-w-[190px]">
-                            Hệ 10 TDTU
+                        <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2 py-0.5 rounded-full font-medium shrink-0">
+                            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                            <span id="syncStatusText" class="text-emerald-400 truncate max-w-[190px]">Hệ 10 TDTU</span>
                         </span>
                     </div>
                     <p class="text-[11px] text-slate-400 truncate">
@@ -291,7 +292,7 @@
                             <label for="target-grade" class="block text-xs font-bold text-slate-700 mb-1">
                                 Mục tiêu cần đạt
                             </label>
-                            <select id="target-grade"
+                            <select id="target-grade" onchange="saveGpaWorkspace()"
                                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue focus:bg-white">
                                 <option value="5.0" selected>Qua môn – D+ (≥ 5.0)</option>
                                 <option value="5.5">Trung bình – C (≥ 5.5)</option>
@@ -307,7 +308,7 @@
                             <label for="min-final-score" class="block text-xs font-bold text-slate-700 mb-1">
                                 Điểm cuối kỳ tối thiểu <span class="font-normal text-slate-400">(nếu có)</span>
                             </label>
-                            <input type="number" id="min-final-score" step="0.1" min="0" max="10" placeholder="Mặc định 0"
+                            <input type="number" id="min-final-score" step="0.1" min="0" max="10" placeholder="Mặc định 0" oninput="saveGpaWorkspace()"
                                 class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue focus:bg-white">
                         </div>
                     </div>
@@ -415,12 +416,12 @@
                             <div class="text-xs font-extrabold text-slate-800">1. Tích lũy hiện tại</div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">ĐTBTL hiện tại (Hệ 10)</label>
-                                <input type="number" id="curr-cum-gpa" step="0.01" min="0" max="10" placeholder="VD: 7.85"
+                                <input type="number" id="curr-cum-gpa" step="0.01" min="0" max="10" placeholder="VD: 7.85" oninput="saveGpaWorkspace()"
                                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tổng tín chỉ tích lũy</label>
-                                <input type="number" id="curr-cum-credits" step="1" min="0" max="250" placeholder="VD: 35"
+                                <input type="number" id="curr-cum-credits" step="1" min="0" max="250" placeholder="VD: 35" oninput="saveGpaWorkspace()"
                                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800">
                             </div>
                         </div>
@@ -434,12 +435,12 @@
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">ĐTBHK kỳ mới (Hệ 10)</label>
-                                <input type="number" id="new-sem-gpa" step="0.01" min="0" max="10" placeholder="VD: 8.40"
+                                <input type="number" id="new-sem-gpa" step="0.01" min="0" max="10" placeholder="VD: 8.40" oninput="saveGpaWorkspace()"
                                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800">
                             </div>
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Số tín chỉ kỳ mới</label>
-                                <input type="number" id="new-sem-credits" step="1" min="0" max="50" placeholder="VD: 18"
+                                <input type="number" id="new-sem-credits" step="1" min="0" max="50" placeholder="VD: 18" oninput="saveGpaWorkspace()"
                                     class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800">
                             </div>
                         </div>
@@ -448,9 +449,9 @@
                     <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-semibold text-slate-700">Tổng tín chỉ toàn khóa (CNTT TDTU thường 149–152 TC):</span>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="document.getElementById('program-total-credits').value = 149" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 cursor-pointer">149</button>
-                            <button type="button" onclick="document.getElementById('program-total-credits').value = 152" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 cursor-pointer">152</button>
-                            <input type="number" id="program-total-credits" value="149" min="60" max="250"
+                            <button type="button" onclick="document.getElementById('program-total-credits').value = 149; saveGpaWorkspace();" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 cursor-pointer">149</button>
+                            <button type="button" onclick="document.getElementById('program-total-credits').value = 152; saveGpaWorkspace();" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 cursor-pointer">152</button>
+                            <input type="number" id="program-total-credits" value="149" min="60" max="250" oninput="saveGpaWorkspace()"
                                 class="w-20 bg-white border border-slate-300 rounded-xl px-2 py-1 text-sm font-extrabold text-center text-tdtu-blue">
                         </div>
                     </div>
@@ -571,6 +572,8 @@
     </div>
 
     <script>
+        const GPA_STORAGE_KEY = 'tdtu_gpa_state_v1';
+
         function safeGetStorage(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
         function safeSetStorage(key, val) { try { window.localStorage.setItem(key, val); } catch (e) {} }
         function getActiveUserEmail() {
@@ -610,7 +613,7 @@
         function openScaleModal() { document.getElementById('scale-modal').classList.remove('hidden'); }
         function closeScaleModal() { document.getElementById('scale-modal').classList.add('hidden'); }
 
-        function switchTab(tabName) {
+        function switchTab(tabName, shouldSave = true) {
             ['course', 'semester', 'cumulative'].forEach(t => {
                 const panel = document.getElementById(`panel-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
@@ -625,6 +628,7 @@
                     btn.className = 'tab-btn py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-all';
                 }
             });
+            if (shouldSave) saveGpaWorkspace();
         }
 
         function jumpToPasteTranscript() {
@@ -728,6 +732,68 @@
         ];
         let lastCalculatedSemester = { gpa: 8.13, credits: 15 };
 
+        function getActiveTabName() {
+            if (!document.getElementById('panel-semester')?.classList.contains('hidden')) return 'semester';
+            if (!document.getElementById('panel-cumulative')?.classList.contains('hidden')) return 'cumulative';
+            return 'course';
+        }
+
+        function saveGpaWorkspace() {
+            const payload = {
+                activeTab: getActiveTabName(),
+                courseComponents,
+                targetGrade: document.getElementById('target-grade')?.value || '5.0',
+                minFinalScore: document.getElementById('min-final-score')?.value || '',
+                semesterCourses,
+                lastCalculatedSemester,
+                cumulative: {
+                    currGpa: document.getElementById('curr-cum-gpa')?.value || '',
+                    currCredits: document.getElementById('curr-cum-credits')?.value || '',
+                    newGpa: document.getElementById('new-sem-gpa')?.value || '',
+                    newCredits: document.getElementById('new-sem-credits')?.value || '',
+                    programCredits: document.getElementById('program-total-credits')?.value || '149'
+                }
+            };
+            safeSetStorage(GPA_STORAGE_KEY, JSON.stringify(payload));
+        }
+
+        function loadGpaWorkspaceFromStorage() {
+            const raw = safeGetStorage(GPA_STORAGE_KEY);
+            if (!raw) return false;
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.courseComponents) && parsed.courseComponents.length > 0) {
+                    courseComponents = parsed.courseComponents;
+                }
+                if (parsed.targetGrade && document.getElementById('target-grade')) {
+                    document.getElementById('target-grade').value = parsed.targetGrade;
+                }
+                if (document.getElementById('min-final-score')) {
+                    document.getElementById('min-final-score').value = parsed.minFinalScore || '';
+                }
+                if (Array.isArray(parsed.semesterCourses) && parsed.semesterCourses.length > 0) {
+                    semesterCourses = parsed.semesterCourses;
+                }
+                if (parsed.lastCalculatedSemester && typeof parsed.lastCalculatedSemester.gpa === 'number') {
+                    lastCalculatedSemester = parsed.lastCalculatedSemester;
+                }
+                if (parsed.cumulative) {
+                    if (document.getElementById('curr-cum-gpa')) document.getElementById('curr-cum-gpa').value = parsed.cumulative.currGpa || '';
+                    if (document.getElementById('curr-cum-credits')) document.getElementById('curr-cum-credits').value = parsed.cumulative.currCredits || '';
+                    if (document.getElementById('new-sem-gpa')) document.getElementById('new-sem-gpa').value = parsed.cumulative.newGpa || '';
+                    if (document.getElementById('new-sem-credits')) document.getElementById('new-sem-credits').value = parsed.cumulative.newCredits || '';
+                    if (document.getElementById('program-total-credits')) document.getElementById('program-total-credits').value = parsed.cumulative.programCredits || '149';
+                }
+                if (parsed.activeTab) {
+                    switchTab(parsed.activeTab, false);
+                }
+                return true;
+            } catch (e) {
+                console.error('Lỗi đọc dữ liệu GPA:', e);
+                return false;
+            }
+        }
+
         function renderCourseComponents() {
             const container = document.getElementById('components-list');
             container.innerHTML = '';
@@ -769,6 +835,7 @@
             if (field === 'weight') { item.weight = value === '' ? '' : parseFloat(value); updateTotalWeightDisplay(); }
             else if (field === 'score') item.score = value;
             else item.name = value;
+            saveGpaWorkspace();
         }
         function updateTotalWeightDisplay() {
             const total = courseComponents.reduce((sum, c) => sum + (parseFloat(c.weight) || 0), 0);
@@ -794,6 +861,7 @@
             const extra = Math.round(rem - base * nonFinal.length);
             nonFinal.forEach((item, i) => { item.weight = base + (i < extra ? 1 : 0); });
             renderCourseComponents();
+            saveGpaWorkspace();
         }
         function applyPreset(type, btnEl) {
             document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -825,6 +893,7 @@
             hideCourseError();
             document.getElementById('course-result-container').classList.add('hidden');
             renderCourseComponents();
+            saveGpaWorkspace();
         }
         function addProcessComponentRow() {
             const count = courseComponents.filter(c => !c.isFinal && (c.type === 'process' || c.name.toLowerCase().startsWith('qt'))).length;
@@ -832,17 +901,20 @@
             const finalIdx = courseComponents.findIndex(c => c.isFinal);
             if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newQt); else courseComponents.push(newQt);
             renderCourseComponents();
+            saveGpaWorkspace();
         }
         function addComponentRow() {
             const newComp = { id: Date.now() + Math.random(), name: `Thành phần ${courseComponents.length}`, weight: 10, score: '', isFinal: false, type: 'custom' };
             const finalIdx = courseComponents.findIndex(c => c.isFinal);
             if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newComp); else courseComponents.push(newComp);
             renderCourseComponents();
+            saveGpaWorkspace();
         }
         function removeComponentRow(id) {
             if (courseComponents.length <= 2) return;
             courseComponents = courseComponents.filter(c => c.id !== id);
             renderCourseComponents();
+            saveGpaWorkspace();
         }
         function resetCourseForm() {
             courseComponents.forEach(c => c.score = '');
@@ -851,6 +923,7 @@
             hideCourseError();
             document.getElementById('course-result-container').classList.add('hidden');
             renderCourseComponents();
+            saveGpaWorkspace();
         }
         function showCourseError(msg) { const b = document.getElementById('course-error-box'); b.textContent = msg; b.classList.remove('hidden'); }
         function hideCourseError() { document.getElementById('course-error-box').classList.add('hidden'); }
@@ -894,6 +967,7 @@
                         <div class="${passed ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} rounded-xl p-3.5 flex items-center justify-center font-extrabold text-sm">${passed ? '✓ Qua môn' : '✕ Chưa đạt'}</div>
                     </div>`;
                 resultContainer.classList.remove('hidden');
+                saveGpaWorkspace();
                 return;
             }
             if (blankComponents.length > 1) { showCourseError('Chỉ để trống 1 cột điểm (thường là Cuối kỳ).'); return; }
@@ -916,6 +990,7 @@
                     </div>
                 </div>`;
             resultContainer.classList.remove('hidden');
+            saveGpaWorkspace();
         }
 
         function renderSemesterCourses() {
@@ -940,11 +1015,28 @@
             if (field === 'name') c.name = val;
             else if (field === 'credits') c.credits = val === '' ? '' : parseFloat(val);
             else if (field === 'score') c.score = val === '' ? '' : parseFloat(val);
+            saveGpaWorkspace();
         }
-        function toggleCourseIncludeGpa(id, checked) { const c = semesterCourses.find(item => item.id === id); if (c) { c.includeGpa = checked; renderSemesterCourses(); } }
-        function addSemesterCourseRow() { semesterCourses.push({ id: Date.now() + Math.random(), name: '', credits: 3, score: '', includeGpa: true }); renderSemesterCourses(); }
-        function removeSemesterCourseRow(id) { semesterCourses = semesterCourses.filter(c => c.id !== id); renderSemesterCourses(); }
-        function resetSemesterCourses() { semesterCourses = [{ id: Date.now() + 1, name: '', credits: 3, score: '', includeGpa: true }]; document.getElementById('semester-result-container').classList.add('hidden'); renderSemesterCourses(); }
+        function toggleCourseIncludeGpa(id, checked) {
+            const c = semesterCourses.find(item => item.id === id);
+            if (c) { c.includeGpa = checked; renderSemesterCourses(); saveGpaWorkspace(); }
+        }
+        function addSemesterCourseRow() {
+            semesterCourses.push({ id: Date.now() + Math.random(), name: '', credits: 3, score: '', includeGpa: true });
+            renderSemesterCourses();
+            saveGpaWorkspace();
+        }
+        function removeSemesterCourseRow(id) {
+            semesterCourses = semesterCourses.filter(c => c.id !== id);
+            renderSemesterCourses();
+            saveGpaWorkspace();
+        }
+        function resetSemesterCourses() {
+            semesterCourses = [{ id: Date.now() + 1, name: '', credits: 3, score: '', includeGpa: true }];
+            document.getElementById('semester-result-container').classList.add('hidden');
+            renderSemesterCourses();
+            saveGpaWorkspace();
+        }
         function togglePasteBox() { document.getElementById('transcript-paste-box').classList.toggle('hidden'); }
         function fillSampleTranscript() { document.getElementById('raw-transcript-input').value = `1\t501043\tLập trình Web và Ứng dụng\t3\t8.5\t8.0\t8.8\t8.6\tĐạt\n2\t502051\tCơ sở dữ liệu\t4\t7.5\t8.0\t7.5\t7.7\tĐạt\n3\t503044\tMạng máy tính\t3\t8.0\t7.0\t8.5\t8.0\tĐạt`; }
         function parseStudentTranscript() {
@@ -981,7 +1073,7 @@
                 feedbackEl.classList.remove('hidden');
             }
         }
-        function calculateSemesterGPA() {
+        function calculateSemesterGPA(shouldPublish = true) {
             const resBox = document.getElementById('semester-result-container');
             let totalCr = 0, passedCr = 0, sum10 = 0, sum4 = 0, valid = 0;
             semesterCourses.forEach(c => {
@@ -998,7 +1090,7 @@
             const gpa4 = round2(sum4 / totalCr);
             const rank = getAcademicRank10(gpa10);
             lastCalculatedSemester = { gpa: gpa10, credits: totalCr };
-            publishSharedGPA(gpa10);
+            if (shouldPublish) publishSharedGPA(gpa10);
             document.getElementById('kpi-sem-gpa').textContent = gpa10.toFixed(2);
             document.getElementById('kpi-sem-rank').textContent = `(${rank.label})`;
             resBox.innerHTML = `
@@ -1008,13 +1100,15 @@
                     <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200"><div class="text-2xl font-black text-emerald-700">${passedCr}/${totalCr}</div><div class="text-[11px] text-slate-600">TC đạt • ${rank.label}</div></div>
                 </div>`;
             resBox.classList.remove('hidden');
+            saveGpaWorkspace();
         }
         function syncFromSemesterTab() {
             calculateSemesterGPA();
             document.getElementById('new-sem-gpa').value = lastCalculatedSemester.gpa.toFixed(2);
             document.getElementById('new-sem-credits').value = lastCalculatedSemester.credits;
+            saveGpaWorkspace();
         }
-        function calculateCumulativeGPA() {
+        function calculateCumulativeGPA(shouldPublish = true) {
             const errBox = document.getElementById('cumulative-error-box');
             const resBox = document.getElementById('cumulative-result-container');
             errBox.classList.add('hidden');
@@ -1029,7 +1123,7 @@
             const totalCr = currCr + newCr;
             const cumGpa = round2(((currGpa * currCr) + (newGpa * newCr)) / totalCr);
             const rank = getAcademicRank10(cumGpa);
-            publishSharedGPA(cumGpa);
+            if (shouldPublish) publishSharedGPA(cumGpa);
             resBox.innerHTML = `
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 grid grid-cols-3 gap-3 text-center">
                     <div class="bg-tdtu-dark text-white rounded-xl p-3.5"><div class="text-2xl font-black">${cumGpa.toFixed(2)}</div><div class="text-[11px] text-blue-200">ĐTBTL Mới</div></div>
@@ -1037,21 +1131,42 @@
                     <div class="bg-blue-50 rounded-xl p-3.5 border border-blue-200"><div class="text-lg font-black ${rank.color} mt-1">${rank.label}</div><div class="text-[11px] text-slate-600">Xếp loại</div></div>
                 </div>`;
             resBox.classList.remove('hidden');
+            saveGpaWorkspace();
         }
         function resetCumulativeForm() {
             ['curr-cum-gpa', 'curr-cum-credits', 'new-sem-gpa', 'new-sem-credits'].forEach(id => document.getElementById(id).value = '');
             document.getElementById('cumulative-error-box').classList.add('hidden');
             document.getElementById('cumulative-result-container').classList.add('hidden');
+            saveGpaWorkspace();
         }
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        function renderAll() {
             initStudentProfile();
             renderCourseComponents();
             renderSemesterCourses();
+            calculateSemesterGPA(false);
+            const currGpaVal = document.getElementById('curr-cum-gpa')?.value;
+            const newGpaVal = document.getElementById('new-sem-gpa')?.value;
+            if (currGpaVal !== '' && newGpaVal !== '') {
+                calculateCumulativeGPA(false);
+            }
+        }
+
+        window.syncFromLocalStorageAndRender = function () {
+            loadGpaWorkspaceFromStorage();
+            renderAll();
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadGpaWorkspaceFromStorage();
+            renderAll();
+            const email = getActiveUserEmail();
+            const label = document.getElementById('syncStatusText');
+            if (label && email) label.textContent = email;
         });
     </script>
 </body>
