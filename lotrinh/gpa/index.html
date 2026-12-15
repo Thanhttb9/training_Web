@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDTU GPA – Công cụ tính điểm Hệ 10 Tôn Đức Thắng</title>
+    <link rel="icon" type="image/svg+xml" href="../icon-tab.svg?v=6">
+    <link rel="apple-touch-icon" sizes="180x180" href="../icon-app.png?v=8">
+    <link rel="apple-touch-icon" sizes="512x512" href="../icon-app.png?v=8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="TDTU CNTT">
+    <script>
+      (function () {
+        const pngUrl = "../icon-app.png?v=6";
+        const img = new Image();
+        img.onerror = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.fillStyle = "#004A99";
+          ctx.font = "900 112px Inter, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("TDTU", 256, 265);
+          const dataUrl = canvas.toDataURL("image/png");
+          document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((el) => {
+            el.href = dataUrl;
+          });
+        };
+        img.src = pngUrl;
+      })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        tdtu: {
+                            blue: '#004A99',
+                            dark: '#003366',
+                            light: '#EBF3FA',
+                            red: '#D9232E',
+                            accent: '#0072CE'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+    <script type="module" src="../auth-guard.js"></script>
+    <link rel="prefetch" href="../lotrinh/index.html" as="document">
+    <link rel="prefetch" href="../drl/index.html" as="document">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR (ĐỒNG BỘ VỚI LỘ TRÌNH & DRL TDTU)                 -->
+    <!-- ===================================================================== -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-[1440px] mx-auto px-4 py-2.5 sm:px-6">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Cụm Logo & Tiêu đề bên trái -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="bg-white text-white font-extrabold text-sm sm:text-base px-3 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1 shrink-0">
+                        <span class="text-tdtu-red">TDTU</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">
+                                Tính Điểm GPA &amp; Mục Tiêu
+                            </h1>
+                            <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2 py-0.5 rounded-full font-medium shrink-0">
+                                <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
+                                <span id="syncStatusText" class="max-w-[160px] truncate">Hệ 10 TDTU</span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate">
+                            Khoa CNTT • Đồng bộ Lộ trình học &amp; Điểm rèn luyện
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Cụm nút bên phải: Hồ sơ sinh viên + Menu 3 gạch -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openProfileModal()" title="Tùy chỉnh thông tin sinh viên"
+                        class="hidden md:flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl text-left transition cursor-pointer">
+                        <span id="student-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <div class="leading-tight max-w-[190px] truncate">
+                            <div class="text-[11px] font-bold text-white truncate">
+                                <span id="display-student-year">SV Năm 1</span> • <span id="display-student-faculty">Khoa CNTT</span>
+                            </div>
+                            <div id="display-student-program" class="text-[10px] text-slate-400 truncate">Chương trình Tiên tiến</div>
+                        </div>
+                    </button>
+
+                    <button type="button" onclick="openMenuDrawer()" title="Mở menu chức năng"
+                        class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white flex items-center justify-center transition cursor-pointer active:scale-95">
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- NGĂN KÉO MENU TRƯỢT DRAWER (ĐỒNG BỘ VỚI 2 FILE CÒN LẠI)            -->
+    <!-- ===================================================================== -->
+    <div id="menuDrawerBackdrop" onclick="closeMenuDrawer()"
+        class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-250">
+    </div>
+
+    <aside id="menuDrawerPanel"
+        class="fixed top-0 right-0 h-full w-[82%] max-w-[330px] bg-[#18191a] text-slate-100 z-50 shadow-2xl border-l border-slate-800 transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
+            <span class="text-base font-extrabold tracking-tight text-white">Menu tiện ích</span>
+            <button type="button" onclick="closeMenuDrawer()"
+                class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
+            <button type="button" onclick="closeMenuDrawer(); openProfileModal();"
+                class="w-full bg-[#242526] hover:bg-[#2f3031] border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between gap-3 text-left transition cursor-pointer">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-tdtu-blue to-emerald-500 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+                        <i class="fa-solid fa-user-graduate text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold text-white truncate">Sinh viên CNTT • TDTU</div>
+                        <div id="drawerUserEmail" class="text-[11px] text-emerald-400 truncate">Đang kết nối...</div>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-xs text-slate-400 shrink-0"></i>
+            </button>
+
+            <div class="pt-1 space-y-2">
+                <a href="../lotrinh/index.html"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-route text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Lộ trình CNTT</div>
+                        <div class="text-[11px] text-slate-400">Xem kế hoạch tích lũy tín chỉ</div>
+                    </div>
+                </a>
+
+                <a href="../drl/index.html"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-award text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">ĐRL &amp; Học bổng</div>
+                        <div class="text-[11px] text-slate-400">Tính điểm rèn luyện &amp; xét học bổng</div>
+                    </div>
+                </a>
+                <button type="button" onclick="closeMenuDrawer(); openScaleModal();"
+                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-circle-info text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-white">Quy chế thang điểm TDTU</div>
+                        <div class="text-[11px] text-slate-400">Xem quy định làm tròn &amp; xếp loại</div>
+                    </div>
+                </button>
+            </div>
+
+            <div class="border-t border-slate-800 my-2 pt-2 space-y-2">
+                <button type="button" onclick="if(window.logoutFromSystem) window.logoutFromSystem();"
+                    class="w-full bg-[#242526] hover:bg-slate-800 rounded-xl px-3.5 py-3 flex items-center gap-3 text-left transition cursor-pointer">
+                    <div class="w-8 h-8 rounded-lg bg-slate-700/60 text-slate-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-right-from-bracket text-sm"></i>
+                    </div>
+                    <div class="text-sm font-semibold text-slate-200">Đăng xuất tài khoản</div>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN DASHBOARD CONTAINER                                              -->
+    <!-- ===================================================================== -->
+    <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 flex-grow">
+
+        <!-- Hero Banner + 4 KPI Cards (Đồng bộ bảng màu TDTU) -->
+        <div class="mb-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 bg-gradient-to-br from-tdtu-dark via-tdtu-blue to-blue-700 rounded-2xl p-6 text-white shadow-md relative overflow-hidden flex flex-col justify-between">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-blue-100 mb-3">
+                        <span class="w-2 h-2 rounded-full bg-tdtu-red"></span>
+                        <span>TON DUC THANG UNIVERSITY • GPA CALCULATOR</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+                        Tính Điểm Học Phần, GPA Học Kỳ &amp; Tích Lũy Hệ 10
+                    </h2>
+                    <p class="mt-2 text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                        Dự đoán điểm thi cuối kỳ cần đạt, tính ĐTBHK / ĐTBTL hệ 10 và tự động chia sẻ GPA sang trang Lộ trình &amp; Điểm rèn luyện.
+                    </p>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-tdtu-red text-white text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md">NHANH</span>
+                        <span class="text-xs font-medium text-white/95">Dán bảng điểm từ Cổng sinh viên TDTU để tính ngay</span>
+                    </div>
+                    <button type="button" onclick="jumpToPasteTranscript()"
+                        class="bg-white text-tdtu-dark hover:bg-blue-50 active:scale-[0.98] text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer">
+                        <span>Dán bảng điểm</span>
+                        <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">Mục tiêu Học phần</span>
+                        <span class="w-7 h-7 rounded-lg bg-blue-50 text-tdtu-blue flex items-center justify-center">
+                            <i class="fa-solid fa-bullseye text-xs"></i>
+                        </span>
+                    </div>
+                    <div class="my-2">
+                        <div id="kpi-course-score" class="text-2xl font-black text-tdtu-dark">≥ 5.0</div>
+                        <div id="kpi-course-sub" class="text-[11px] font-medium text-slate-500 mt-0.5">Chuẩn qua môn (D+)</div>
+                    </div>
+                    <div class="text-[10px] font-semibold text-tdtu-blue">Cuối kỳ tối thiểu 50%</div>
+                </div>
+
+                <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between shadow-2xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-500">ĐTBHK Hiện tại</span>
+                        <span class="w-7 h-7 rounded-lg bg-rose-50 text-tdtu-red flex items-center justify-center">
+                            <i class="fa-solid fa-chart-line text-xs"></i>
+                        </span>
+                    </div>
+                    <div class="my-2">
+                        <div id="kpi-sem-gpa" class="text-2xl font-black text-tdtu-red">8.13</div>
+                        <div id="kpi-sem-credits" class="text-[11px] font-medium text-slate-500 mt-0.5">15 tín chỉ mẫu</div>
+                    </div>
+                    <div id="kpi-sem-rank" class="text-[10px] font-semibold text-emerald-600">Xếp loại: Giỏi</div>
+                </div>
+
+                <div class="col-span-2 bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-2xs">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Đồng bộ GPA với Lộ trình &amp; ĐRL</div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                            Duy trì GPA <strong class="text-tdtu-blue">8.0+</strong> để tối ưu cơ hội xét Học bổng &amp; cộng điểm Mục II ĐRL.
+                        </p>
+                    </div>
+                    <button type="button" onclick="switchTab('cumulative')" class="shrink-0 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-xs font-bold text-tdtu-blue transition-colors cursor-pointer">
+                        Dự phóng →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- NAVIGATION TABS                                                   -->
+        <!-- ================================================================= -->
+        <div class="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs mb-6 grid grid-cols-3 gap-1.5" role="tablist">
+            <button type="button" id="tab-btn-course" onclick="switchTab('course')" role="tab" aria-selected="true"
+                class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-tdtu-blue text-white shadow-2xs cursor-pointer text-center transition-all">
+                Điểm môn học
+            </button>
+            <button type="button" id="tab-btn-semester" onclick="switchTab('semester')" role="tab" aria-selected="false"
+                class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer text-center transition-all">
+                GPA học kỳ
+            </button>
+            <button type="button" id="tab-btn-cumulative" onclick="switchTab('cumulative')" role="tab" aria-selected="false"
+                class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer text-center transition-all">
+                Điểm tích lũy
+            </button>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 1: ĐIỂM MÔN HỌC & DỰ ĐOÁN ĐIỂM CUỐI KỲ                        -->
+        <!-- ================================================================= -->
+        <section id="panel-course" class="animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-blue-50/70 px-5 sm:px-7 py-4 border-b border-slate-200/80">
+                    <h3 class="text-base sm:text-lg font-extrabold text-tdtu-dark tracking-tight">Nhập điểm thành phần</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Bỏ trống <strong class="font-bold text-slate-800">điểm cuối kỳ</strong> để biết cần thi bao nhiêu điểm để qua môn hoặc đạt điểm chữ mong muốn
+                    </p>
+                </div>
+
+                <div class="p-5 sm:p-7">
+                    <div class="mb-5">
+                        <label class="block text-xs font-bold text-slate-700 mb-2.5">
+                            Trọng số thường gặp <span class="font-normal text-slate-400">(xem đúng trọng số trong đề cương môn học)</span>
+                        </label>
+                        <div class="flex flex-wrap gap-2" id="preset-container">
+                            <button type="button" onclick="applyPreset('20-30-50', this)"
+                                class="preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-tdtu-blue text-white border border-tdtu-blue shadow-2xs transition-all cursor-pointer">
+                                QT 20% – GK 30% – CK 50%
+                            </button>
+                            <button type="button" onclick="applyPreset('40-60', this)"
+                                class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-tdtu-blue transition-all cursor-pointer">
+                                GK 40% – CK 60%
+                            </button>
+                            <button type="button" onclick="applyPreset('50-50', this)"
+                                class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-tdtu-blue transition-all cursor-pointer">
+                                QT 50% – CK 50%
+                            </button>
+                            <button type="button" onclick="applyPreset('10-20-20-50', this)"
+                                class="preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-tdtu-blue transition-all cursor-pointer">
+                                QT1 10% – QT2 20% – GK 20% – CK 50%
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="components-list" class="space-y-3"></div>
+
+                    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="addProcessComponentRow()"
+                                class="text-xs font-bold text-tdtu-blue hover:bg-blue-50 inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg border border-blue-200/70 transition-colors cursor-pointer">
+                                <span class="text-base leading-none">+</span>
+                                <span>Thêm cột Quá trình</span>
+                            </button>
+                            <button type="button" onclick="addComponentRow()"
+                                class="text-xs font-bold text-emerald-700 hover:bg-emerald-50 inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg border border-emerald-200/70 transition-colors cursor-pointer">
+                                <span class="text-base leading-none">+</span>
+                                <span>Thêm thành phần</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+                            <button type="button" id="auto-balance-btn" onclick="autoBalanceRemainingWeight()"
+                                class="hidden text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg transition-colors cursor-pointer">
+                                Tự cân bằng 100%
+                            </button>
+                            <span>Tổng trọng số: <span id="total-weight-display" class="font-extrabold text-slate-800">100%</span></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="target-grade" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Mục tiêu khi tính điểm cần đạt
+                            </label>
+                            <div class="relative">
+                                <select id="target-grade"
+                                    class="w-full appearance-none bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 pr-9 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue focus:border-tdtu-blue transition-all cursor-pointer">
+                                    <option value="5.0" selected>Qua môn – D+ (≥ 5.0)</option>
+                                    <option value="5.5">Trung bình – C (≥ 5.5)</option>
+                                    <option value="6.5">Trung bình khá – C+ (≥ 6.5)</option>
+                                    <option value="7.0">Khá – B (≥ 7.0)</option>
+                                    <option value="8.0">Giỏi – B+ (≥ 8.0)</option>
+                                    <option value="8.5">Giỏi – A (≥ 8.5)</option>
+                                    <option value="9.0">Xuất sắc – A+ (≥ 9.0)</option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="min-final-score" class="block text-xs font-bold text-slate-700 mb-1.5">
+                                Điểm thi cuối kỳ tối thiểu <span class="font-normal text-slate-400">(nếu đề cương quy định)</span>
+                            </label>
+                            <input type="number" id="min-final-score" step="0.1" min="0" max="10" placeholder="Không quy định (mặc định 0)"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-tdtu-blue focus:border-tdtu-blue transition-all">
+                        </div>
+                    </div>
+
+                    <div class="mt-5 bg-blue-50/75 border border-blue-200/80 rounded-xl px-4 py-3 text-xs text-tdtu-dark flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-info text-tdtu-blue shrink-0 mt-0.5"></i>
+                        <span>TDTU tính điểm trung bình theo thang 10; học phần đạt khi điểm tổng kết từ <strong>5.0</strong> (D+). Điểm thi cuối kỳ thường chiếm tối thiểu <strong>50%</strong>.</span>
+                    </div>
+
+                    <div id="course-error-box" class="hidden mt-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-3 rounded-xl"></div>
+
+                    <div class="mt-6 flex items-center justify-center gap-3">
+                        <button type="button" onclick="calculateCourseGrade()"
+                            class="bg-tdtu-blue hover:bg-tdtu-dark active:scale-[0.98] text-white font-bold text-sm px-8 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer">
+                            Tính điểm
+                        </button>
+                        <button type="button" onclick="resetCourseForm()"
+                            class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer">
+                            Xóa trắng
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="course-result-container" class="hidden mt-6 animate-fade-in"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 2: GPA HỌC KỲ (ĐTBHK) & DÁN BẢNG ĐIỂM                         -->
+        <!-- ================================================================= -->
+        <section id="panel-semester" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-blue-50/70 px-5 sm:px-7 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-tdtu-dark tracking-tight">Tính điểm trung bình học kỳ (ĐTBHK)</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Nhập danh sách môn học hoặc dán trực tiếp bảng điểm từ Cổng sinh viên TDTU
+                        </p>
+                    </div>
+                    <button type="button" onclick="togglePasteBox()"
+                        class="self-start sm:self-center bg-white hover:bg-blue-50 text-tdtu-blue border border-slate-200 text-xs font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-regular fa-clipboard"></i>
+                        <span>Ẩn / Hiện dán bảng điểm</span>
+                    </button>
+                </div>
+
+                <div class="p-5 sm:p-7">
+                    <div id="transcript-paste-box" class="mb-6 bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                Dán nội dung copy từ trang Kết quả học tập (Student Portal TDTU)
+                            </span>
+                            <button type="button" onclick="fillSampleTranscript()" class="text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
+                                Dán dữ liệu mẫu thử
+                            </button>
+                        </div>
+                        <textarea id="raw-transcript-input" rows="4"
+                            placeholder="Hướng dẫn: Vào Cổng sinh viên TDTU -> Kết quả học tập -> Bôi đen bảng điểm -> Copy -> Dán vào đây..."
+                            class="w-full bg-white border border-emerald-200 rounded-xl p-3 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"></textarea>
+
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="exclude-non-gpa" checked class="rounded border-slate-300 text-tdtu-blue focus:ring-tdtu-blue">
+                                <span>Tự động bỏ qua môn không tính GPA (GDTC, GDQP, Kỹ năng, SHCD...)</span>
+                            </label>
+                            <button type="button" onclick="parseStudentTranscript()"
+                                class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-2xs transition-all cursor-pointer">
+                                Trích xuất &amp; Tính GPA
+                            </button>
+                        </div>
+                        <div id="parse-feedback" class="hidden mt-2.5 text-xs font-medium"></div>
+                    </div>
+
+                    <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-3 pb-2 text-xs font-bold text-slate-500">
+                        <div class="col-span-5">Tên môn học / Mã học phần</div>
+                        <div class="col-span-2 text-center">Số tín chỉ</div>
+                        <div class="col-span-2 text-center">Điểm hệ 10</div>
+                        <div class="col-span-2 text-center">Tính GPA</div>
+                        <div class="col-span-1 text-center">Xóa</div>
+                    </div>
+
+                    <div id="semester-courses-list" class="space-y-2.5"></div>
+
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onclick="addSemesterCourseRow()"
+                            class="text-xs font-bold text-emerald-700 hover:text-emerald-800 inline-flex items-center gap-1 py-1.5 px-2.5 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer">
+                            <span class="text-base leading-none">+</span>
+                            <span>Thêm môn học</span>
+                        </button>
+                        <span class="text-xs text-slate-400">Học phần từ 5.0 trở lên được tính là Đạt</span>
+                    </div>
+
+                    <div class="mt-6 flex items-center justify-center gap-3">
+                        <button type="button" onclick="calculateSemesterGPA()"
+                            class="bg-tdtu-blue hover:bg-tdtu-dark active:scale-[0.98] text-white font-bold text-sm px-7 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer">
+                            Tính GPA học kỳ
+                        </button>
+                        <button type="button" onclick="resetSemesterCourses()"
+                            class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer">
+                            Xóa danh sách
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="semester-result-container" class="hidden mt-6 animate-fade-in"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TAB 3: ĐIỂM TÍCH LŨY (ĐTBTL) & XẾP LOẠI TỐT NGHIỆP                -->
+        <!-- ================================================================= -->
+        <section id="panel-cumulative" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="bg-blue-50/70 px-5 sm:px-7 py-4 border-b border-slate-200/80">
+                    <h3 class="text-base sm:text-lg font-extrabold text-tdtu-dark tracking-tight">Dự phóng điểm trung bình tích lũy (ĐTBTL)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Kết hợp kết quả tích lũy hiện tại với học kỳ mới để xem sự thay đổi ĐTBTL, xếp loại tốt nghiệp và mục tiêu các kỳ còn lại
+                    </p>
+                </div>
+
+                <div class="p-5 sm:p-7">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 sm:p-5">
+                            <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-tdtu-blue text-white flex items-center justify-center text-xs font-extrabold">1</span>
+                                Kết quả tích lũy hiện tại
+                            </h4>
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ĐTBTL hiện tại (Hệ 10)</label>
+                                    <input type="number" id="curr-cum-gpa" step="0.01" min="0" max="10" placeholder="Ví dụ: 7.85"
+                                        class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue focus:border-tdtu-blue">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tổng số tín chỉ tích lũy hiện tại</label>
+                                    <input type="number" id="curr-cum-credits" step="1" min="0" max="250" placeholder="Ví dụ: 35"
+                                        class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue focus:border-tdtu-blue">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50/50 border border-emerald-200/80 rounded-2xl p-4 sm:p-5">
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-extrabold">2</span>
+                                    Kết quả học kỳ mới / Dự kiến
+                                </h4>
+                                <button type="button" onclick="syncFromSemesterTab()" class="text-[11px] font-bold text-tdtu-blue hover:underline cursor-pointer shrink-0">
+                                    Lấy từ Tab GPA học kỳ
+                                </button>
+                            </div>
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">ĐTBHK kỳ mới (Hệ 10)</label>
+                                    <input type="number" id="new-sem-gpa" step="0.01" min="0" max="10" placeholder="Ví dụ: 8.40"
+                                        class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Số tín chỉ đăng ký kỳ mới</label>
+                                    <input type="number" id="new-sem-credits" step="1" min="0" max="50" placeholder="Ví dụ: 18"
+                                        class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="program-total-credits" class="block text-xs font-bold text-slate-700">
+                                Tổng tín chỉ toàn khóa học <span class="font-normal text-slate-400">(để tính điểm cần đạt cho bằng Giỏi / Xuất sắc)</span>
+                            </label>
+                            <p class="text-[11px] text-slate-500">Thông thường Cử nhân là 125–135 TC; CNTT TDTU chuẩn 149–152 TC.</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="document.getElementById('program-total-credits').value = 149" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-tdtu-blue cursor-pointer">149 TC</button>
+                            <button type="button" onclick="document.getElementById('program-total-credits').value = 152" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 hover:border-tdtu-blue cursor-pointer">152 TC</button>
+                            <input type="number" id="program-total-credits" value="149" min="60" max="250"
+                                class="w-20 bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-sm font-extrabold text-center text-tdtu-blue">
+                        </div>
+                    </div>
+
+                    <div id="cumulative-error-box" class="hidden mt-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-4 py-3 rounded-xl"></div>
+
+                    <div class="mt-6 flex items-center justify-center gap-3">
+                        <button type="button" onclick="calculateCumulativeGPA()"
+                            class="bg-tdtu-blue hover:bg-tdtu-dark active:scale-[0.98] text-white font-bold text-sm px-7 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer">
+                            Tính điểm tích lũy mới
+                        </button>
+                        <button type="button" onclick="resetCumulativeForm()"
+                            class="bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 font-semibold text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer">
+                            Xóa trắng
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cumulative-result-container" class="hidden mt-6 animate-fade-in"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- BẢNG QUY ĐỔI THANG ĐIỂM & XẾP LOẠI TDTU                           -->
+        <!-- ================================================================= -->
+        <section id="tdtu-scale-section" class="mt-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h4 class="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <span class="w-1.5 h-5 rounded-full bg-tdtu-red"></span>
+                        Bảng quy đổi thang điểm &amp; Xếp loại tốt nghiệp TDTU
+                    </h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Áp dụng theo quy chế đào tạo Đại học Tôn Đức Thắng (Thang điểm 10 chính thức &amp; Thang 4 tham khảo)</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                            <th class="py-3 px-4 font-bold">Thang điểm 10</th>
+                            <th class="py-3 px-4 font-bold">Điểm chữ</th>
+                            <th class="py-3 px-4 font-bold">Thang điểm 4</th>
+                            <th class="py-3 px-4 font-bold">Xếp loại học lực / Tốt nghiệp</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">9.0 – 10.0</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-extrabold">A+</span></td>
+                            <td class="py-2.5 px-4 font-bold">4.0</td>
+                            <td class="py-2.5 px-4 text-emerald-600 font-bold">Xuất sắc</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">8.5 – 8.9</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-extrabold">A</span></td>
+                            <td class="py-2.5 px-4 font-bold">4.0</td>
+                            <td class="py-2.5 px-4 text-tdtu-blue font-bold">Giỏi (Từ 8.0 – 8.99)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">8.0 – 8.4</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-blue-50 text-tdtu-blue font-extrabold">B+</span></td>
+                            <td class="py-2.5 px-4 font-bold">3.5</td>
+                            <td class="py-2.5 px-4 text-tdtu-blue font-bold">Giỏi (Từ 8.0 – 8.99)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">7.0 – 7.9</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 font-extrabold">B</span></td>
+                            <td class="py-2.5 px-4 font-bold">3.0</td>
+                            <td class="py-2.5 px-4 text-sky-600 font-bold">Khá (Từ 7.0 – 7.99)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">6.5 – 6.9</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold">C+</span></td>
+                            <td class="py-2.5 px-4 font-bold">2.5</td>
+                            <td class="py-2.5 px-4 text-slate-600 font-medium">Trung bình khá (Từ 6.0 – 6.99)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">5.5 – 6.4</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold">C</span></td>
+                            <td class="py-2.5 px-4 font-bold">2.0</td>
+                            <td class="py-2.5 px-4 text-slate-600 font-medium">Trung bình (Từ 5.0 – 5.99)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">5.0 – 5.4</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold">D+</span></td>
+                            <td class="py-2.5 px-4 font-bold">1.5</td>
+                            <td class="py-2.5 px-4 text-emerald-600 font-medium">Đạt học phần (Từ 5.0 trở lên)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">4.0 – 4.9</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-extrabold">D</span></td>
+                            <td class="py-2.5 px-4 font-bold">1.0</td>
+                            <td class="py-2.5 px-4 text-amber-600">Không đạt (Học lại / Cải thiện)</td>
+                        </tr>
+                        <tr class="hover:bg-slate-50/70">
+                            <td class="py-2.5 px-4 font-bold">Dưới 4.0</td>
+                            <td class="py-2.5 px-4"><span class="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-extrabold">F</span></td>
+                            <td class="py-2.5 px-4 font-bold">0.0</td>
+                            <td class="py-2.5 px-4 text-rose-600">Không đạt (Rớt môn)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+        TDTU CNTT • Công cụ tính điểm GPA, Lộ trình học tập &amp; Điểm rèn luyện sinh viên Đại học Tôn Đức Thắng.
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: TÙY CHỈNH THÔNG TIN SINH VIÊN                                  -->
+    <!-- ===================================================================== -->
+    <div id="profile-modal" onclick="if(event.target === this) closeProfileModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-tdtu-blue"></span>
+                    <h3 class="font-extrabold text-slate-900 text-base">Tùy chỉnh thông tin sinh viên</h3>
+                </div>
+                <button type="button" onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Khóa / Năm học</label>
+                    <input type="text" id="input-student-year" placeholder="Ví dụ: SV Năm 1, K29..."
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="setProfileField('input-student-year', 'SV Năm 1')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">SV Năm 1</button>
+                        <button type="button" onclick="setProfileField('input-student-year', 'SV Năm 2')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">SV Năm 2</button>
+                        <button type="button" onclick="setProfileField('input-student-year', 'SV Năm 3')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">SV Năm 3</button>
+                        <button type="button" onclick="setProfileField('input-student-year', 'SV Năm 4')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">SV Năm 4</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Khoa / Ngành học</label>
+                    <input type="text" id="input-student-faculty" placeholder="Ví dụ: Khoa CNTT..."
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="setProfileField('input-student-faculty', 'Khoa CNTT')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">Khoa CNTT</button>
+                        <button type="button" onclick="setProfileField('input-student-faculty', 'Khoa Điện - Điện tử')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">Khoa Điện - Điện tử</button>
+                        <button type="button" onclick="setProfileField('input-student-faculty', 'Khoa QTKD')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">Khoa QTKD</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Hệ đào tạo</label>
+                    <input type="text" id="input-student-program" placeholder="Ví dụ: Chương trình Tiên tiến..."
+                        class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <button type="button" onclick="setProfileField('input-student-program', 'Chương trình Tiên tiến')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">Tiên tiến</button>
+                        <button type="button" onclick="setProfileField('input-student-program', 'Chương trình Tiêu chuẩn')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">Tiêu chuẩn</button>
+                        <button type="button" onclick="setProfileField('input-student-program', 'Chất lượng cao')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 font-semibold cursor-pointer">Chất lượng cao</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1.5">Màu chấm trạng thái</label>
+                    <div class="flex items-center gap-2.5" id="status-color-picker">
+                        <button type="button" onclick="selectProfileColor('emerald')" data-color="emerald" class="color-choice w-7 h-7 rounded-full bg-emerald-500 ring-2 ring-offset-2 ring-emerald-500 cursor-pointer transition-all"></button>
+                        <button type="button" onclick="selectProfileColor('blue')" data-color="blue" class="color-choice w-7 h-7 rounded-full bg-tdtu-blue cursor-pointer transition-all"></button>
+                        <button type="button" onclick="selectProfileColor('red')" data-color="red" class="color-choice w-7 h-7 rounded-full bg-tdtu-red cursor-pointer transition-all"></button>
+                        <button type="button" onclick="selectProfileColor('amber')" data-color="amber" class="color-choice w-7 h-7 rounded-full bg-amber-500 cursor-pointer transition-all"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-end gap-2.5">
+                <button type="button" onclick="closeProfileModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-4 py-2.5 rounded-xl cursor-pointer">
+                    Hủy
+                </button>
+                <button type="button" onclick="saveStudentProfile()" class="bg-tdtu-blue hover:bg-tdtu-dark text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer transition-colors shadow-2xs">
+                    Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: QUY CHẾ TÍNH ĐIỂM TDTU                                       -->
+    <!-- ===================================================================== -->
+    <div id="scale-modal" onclick="if(event.target === this) closeScaleModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-tdtu-red"></span>
+                    <h3 class="font-extrabold text-slate-900 text-base">Quy chế tính điểm tại TDTU</h3>
+                </div>
+                <button type="button" onclick="closeScaleModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                <p>• <strong>Thang điểm chính thức:</strong> Đại học Tôn Đức Thắng đánh giá kết quả học tập theo <strong>thang điểm 10</strong> (làm tròn đến 1 chữ số thập phân cho điểm học phần và 2 chữ số thập phân cho ĐTBHK, ĐTBTL).</p>
+                <p>• <strong>Điều kiện đạt học phần:</strong> Điểm tổng kết học phần đạt từ <strong>5.0 điểm</strong> trở lên (tương đương điểm chữ D+).</p>
+                <p>• <strong>Trọng số cuối kỳ:</strong> Theo quy chế đào tạo, điểm thi kết thúc học phần (Cuối kỳ) thường chiếm trọng số tối thiểu <strong>50%</strong>.</p>
+                <p>• <strong>Xếp loại tốt nghiệp (Hệ 10):</strong> Xuất sắc (9.0 – 10.0), Giỏi (8.0 – 8.99), Khá (7.0 – 7.99), Trung bình khá (6.0 – 6.99), Trung bình (5.0 – 5.99).</p>
+            </div>
+            <div class="mt-5 flex justify-end">
+                <button type="button" onclick="closeScaleModal()" class="bg-tdtu-blue hover:bg-tdtu-dark text-white text-xs font-bold px-5 py-2.5 rounded-xl cursor-pointer transition-colors">
+                    Đã hiểu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function safeGetStorage(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function safeSetStorage(key, value) {
+            try { window.localStorage.setItem(key, value); } catch (e) {}
+        }
+
+        function getActiveUserEmail() {
+            const authEmail = window.currentUser?.email || window.userEmail || safeGetStorage('tdtu_auth_email') || safeGetStorage('tdtu_sync_user_email');
+            return authEmail ? authEmail.trim().toLowerCase() : '';
+        }
+
+        function openMenuDrawer() {
+            const backdrop = document.getElementById('menuDrawerBackdrop');
+            const panel = document.getElementById('menuDrawerPanel');
+            const drawerEmail = document.getElementById('drawerUserEmail');
+            if (drawerEmail) drawerEmail.textContent = getActiveUserEmail() || 'Chưa liên kết Email';
+            if (backdrop) {
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                backdrop.classList.add('opacity-100');
+            }
+            if (panel) {
+                panel.classList.remove('translate-x-full');
+                panel.classList.add('translate-x-0');
+            }
+        }
+
+        function closeMenuDrawer() {
+            const backdrop = document.getElementById('menuDrawerBackdrop');
+            const panel = document.getElementById('menuDrawerPanel');
+            if (backdrop) {
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                backdrop.classList.remove('opacity-100');
+            }
+            if (panel) {
+                panel.classList.add('translate-x-full');
+                panel.classList.remove('translate-x-0');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMenuDrawer();
+                closeProfileModal();
+                closeScaleModal();
+            }
+        });
+
+        function openScaleModal() {
+            document.getElementById('scale-modal').classList.remove('hidden');
+        }
+        function closeScaleModal() {
+            document.getElementById('scale-modal').classList.add('hidden');
+        }
+
+        function switchTab(tabName) {
+            ['course', 'semester', 'cumulative'].forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!panel || !btn) return;
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.setAttribute('aria-selected', 'true');
+                    btn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-tdtu-blue text-white shadow-2xs cursor-pointer text-center transition-all';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.setAttribute('aria-selected', 'false');
+                    btn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer text-center transition-all';
+                }
+            });
+        }
+
+        function jumpToPasteTranscript() {
+            switchTab('semester');
+            const pasteBox = document.getElementById('transcript-paste-box');
+            if (pasteBox) {
+                pasteBox.classList.remove('hidden');
+                pasteBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('raw-transcript-input')?.focus();
+            }
+        }
+
+        function round1(num) { return Math.round((Number(num) + Number.EPSILON) * 10) / 10; }
+        function round2(num) { return Math.round((Number(num) + Number.EPSILON) * 100) / 100; }
+
+        function convertScoreToLetterAnd4(score10) {
+            const s = round1(score10);
+            if (s >= 9.0) return { letter: 'A+', gpa4: 4.0, passed: true, badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+            if (s >= 8.5) return { letter: 'A', gpa4: 4.0, passed: true, badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+            if (s >= 8.0) return { letter: 'B+', gpa4: 3.5, passed: true, badgeClass: 'bg-blue-50 text-tdtu-blue border-blue-200' };
+            if (s >= 7.0) return { letter: 'B', gpa4: 3.0, passed: true, badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' };
+            if (s >= 6.5) return { letter: 'C+', gpa4: 2.5, passed: true, badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' };
+            if (s >= 5.5) return { letter: 'C', gpa4: 2.0, passed: true, badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' };
+            if (s >= 5.0) return { letter: 'D+', gpa4: 1.5, passed: true, badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+            if (s >= 4.0) return { letter: 'D', gpa4: 1.0, passed: false, badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' };
+            return { letter: 'F', gpa4: 0.0, passed: false, badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' };
+        }
+
+        function getAcademicRank10(gpa10) {
+            const g = round2(gpa10);
+            if (g >= 9.0) return { label: 'Xuất sắc', color: 'text-emerald-600', bg: 'bg-emerald-50 border-emerald-200' };
+            if (g >= 8.0) return { label: 'Giỏi', color: 'text-tdtu-blue', bg: 'bg-blue-50 border-blue-200' };
+            if (g >= 7.0) return { label: 'Khá', color: 'text-sky-600', bg: 'bg-sky-50 border-sky-200' };
+            if (g >= 6.0) return { label: 'Trung bình khá', color: 'text-slate-700', bg: 'bg-slate-100 border-slate-200' };
+            if (g >= 5.0) return { label: 'Trung bình', color: 'text-slate-700', bg: 'bg-slate-100 border-slate-200' };
+            return { label: 'Yếu / Kém', color: 'text-rose-600', bg: 'bg-rose-50 border-rose-200' };
+        }
+
+        function publishSharedGPA(gpaValue) {
+            const val = Number(gpaValue);
+            if (!isNaN(val) && val > 0 && val <= 10) {
+                safeSetStorage('tdtu_shared_gpa', val.toFixed(2));
+                window.dispatchEvent(new CustomEvent('tdtu:gpa-updated', { detail: { gpa: val.toFixed(2) } }));
+            }
+        }
+
+        const DEFAULT_STUDENT_PROFILE = {
+            year: 'SV Năm 1',
+            faculty: 'Khoa CNTT',
+            program: 'Chương trình Tiên tiến',
+            color: 'emerald'
+        };
+        let studentProfile = { ...DEFAULT_STUDENT_PROFILE };
+        let tempProfileColor = 'emerald';
+        const DOT_COLOR_CLASSES = {
+            emerald: 'bg-emerald-400',
+            blue: 'bg-blue-400',
+            red: 'bg-tdtu-red',
+            amber: 'bg-amber-400'
+        };
+
+        function initStudentProfile() {
+            const saved = safeGetStorage('tdtu-student-profile');
+            if (saved) {
+                try { studentProfile = { ...DEFAULT_STUDENT_PROFILE, ...JSON.parse(saved) }; } catch (e) {}
+            }
+            applyStudentProfileUI();
+        }
+
+        function applyStudentProfileUI() {
+            const y = document.getElementById('display-student-year');
+            const f = document.getElementById('display-student-faculty');
+            const p = document.getElementById('display-student-program');
+            if (y) y.textContent = studentProfile.year || DEFAULT_STUDENT_PROFILE.year;
+            if (f) f.textContent = studentProfile.faculty || DEFAULT_STUDENT_PROFILE.faculty;
+            if (p) p.textContent = studentProfile.program || DEFAULT_STUDENT_PROFILE.program;
+
+            const dotEl = document.getElementById('student-status-dot');
+            if (dotEl) {
+                dotEl.className = `w-2 h-2 rounded-full ${DOT_COLOR_CLASSES[studentProfile.color] || DOT_COLOR_CLASSES.emerald} shrink-0`;
+            }
+        }
+
+        function openProfileModal() {
+            document.getElementById('input-student-year').value = studentProfile.year;
+            document.getElementById('input-student-faculty').value = studentProfile.faculty;
+            document.getElementById('input-student-program').value = studentProfile.program;
+            selectProfileColor(studentProfile.color || 'emerald');
+            document.getElementById('profile-modal').classList.remove('hidden');
+        }
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        }
+        function setProfileField(inputId, val) {
+            document.getElementById(inputId).value = val;
+        }
+        function selectProfileColor(colorKey) {
+            tempProfileColor = colorKey;
+            document.querySelectorAll('.color-choice').forEach(btn => {
+                const isSelected = btn.getAttribute('data-color') === colorKey;
+                btn.classList.toggle('ring-2', isSelected);
+                btn.classList.toggle('ring-offset-2', isSelected);
+                btn.classList.toggle('ring-slate-400', isSelected);
+                btn.classList.toggle('scale-110', isSelected);
+            });
+        }
+        function saveStudentProfile() {
+            studentProfile = {
+                year: document.getElementById('input-student-year').value.trim() || DEFAULT_STUDENT_PROFILE.year,
+                faculty: document.getElementById('input-student-faculty').value.trim() || DEFAULT_STUDENT_PROFILE.faculty,
+                program: document.getElementById('input-student-program').value.trim() || DEFAULT_STUDENT_PROFILE.program,
+                color: tempProfileColor
+            };
+            safeSetStorage('tdtu-student-profile', JSON.stringify(studentProfile));
+            applyStudentProfileUI();
+            closeProfileModal();
+        }
+
+        let courseComponents = [
+            { id: 1, name: 'Quá trình', weight: 20, score: '', isFinal: false, type: 'process' },
+            { id: 2, name: 'Giữa kỳ', weight: 30, score: '', isFinal: false, type: 'midterm' },
+            { id: 3, name: 'Cuối kỳ', weight: 50, score: '', isFinal: true, type: 'final' }
+        ];
+        const QUICK_COMPONENT_LABELS = ['Quá trình', 'QT 1', 'QT 2', 'Lab / Thực hành', 'Bài tập', 'Giữa kỳ', 'Tiểu luận'];
+
+        let semesterCourses = [
+            { id: 101, name: 'Lập trình Web và Ứng dụng', credits: 3, score: 8.6, includeGpa: true },
+            { id: 102, name: 'Cơ sở dữ liệu', credits: 4, score: 7.7, includeGpa: true },
+            { id: 103, name: 'Mạng máy tính', credits: 3, score: 8.0, includeGpa: true },
+            { id: 104, name: 'Pháp luật đại cương', credits: 2, score: 8.4, includeGpa: true },
+            { id: 105, name: 'Xác suất thống kê', credits: 3, score: 8.1, includeGpa: true }
+        ];
+        let lastCalculatedSemester = { gpa: 8.13, credits: 15 };
+
+        function renderCourseComponents() {
+            const container = document.getElementById('components-list');
+            container.innerHTML = '';
+
+            courseComponents.forEach((comp, index) => {
+                const isFinalRow = comp.isFinal || index === courseComponents.length - 1;
+                const rowBg = isFinalRow
+                    ? 'bg-emerald-50/60 border-emerald-200'
+                    : 'bg-slate-50 border-slate-200/80';
+
+                const scoreLabelColor = isFinalRow ? 'text-emerald-700 font-bold' : 'text-slate-500 font-medium';
+                const scoreLabelText = isFinalRow ? 'Điểm (bỏ trống nếu chưa thi)' : 'Điểm hệ 10';
+                const scorePlaceholder = isFinalRow ? 'Để trống' : '0 – 10';
+
+                const quickChipsHtml = !isFinalRow ? `
+                    <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                        <span class="text-[10px] text-slate-400 shrink-0">Đổi tên nhanh:</span>
+                        ${QUICK_COMPONENT_LABELS.map(label => `
+                            <button type="button" onclick="quickRenameComponent(${comp.id}, '${label}')"
+                                class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-semibold transition-colors cursor-pointer ${comp.name === label
+                                    ? 'bg-tdtu-blue text-white'
+                                    : 'bg-white text-slate-600 border border-slate-200 hover:border-tdtu-blue'}">
+                                ${label}
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : '';
+
+                const rowEl = document.createElement('div');
+                rowEl.className = `${rowBg} border rounded-xl p-3.5 sm:px-4 sm:py-3 transition-all`;
+                rowEl.innerHTML = `
+                    <div class="grid grid-cols-12 gap-2.5 sm:gap-3 items-end">
+                        <div class="col-span-12 sm:col-span-5">
+                            <label class="block text-[11px] font-medium text-slate-500 mb-1">Thành phần</label>
+                            <input type="text" value="${escapeHtml(comp.name)}"
+                                oninput="updateComponent(${comp.id}, 'name', this.value)"
+                                placeholder="Nhập tên cột điểm..."
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        </div>
+
+                        <div class="col-span-5 sm:col-span-2">
+                            <label class="block text-[11px] font-medium text-slate-500 mb-1">Trọng số %</label>
+                            <input type="number" min="0" max="100" step="1" value="${comp.weight}"
+                                oninput="updateComponent(${comp.id}, 'weight', this.value)"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-sm font-extrabold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-4">
+                            <label class="block text-[11px] ${scoreLabelColor} mb-1 truncate">${scoreLabelText}</label>
+                            <input type="number" min="0" max="10" step="0.1" value="${comp.score}"
+                                oninput="updateComponent(${comp.id}, 'score', this.value)"
+                                placeholder="${scorePlaceholder}"
+                                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                        </div>
+
+                        <div class="col-span-1 flex justify-end pb-1.5">
+                            ${courseComponents.length > 2 && !isFinalRow ? `
+                                <button type="button" onclick="removeComponentRow(${comp.id})" title="Xóa thành phần"
+                                    class="w-7 h-7 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            ` : `<span class="w-7 h-7"></span>`}
+                        </div>
+                    </div>
+                    ${quickChipsHtml}
+                `;
+                container.appendChild(rowEl);
+            });
+
+            updateTotalWeightDisplay();
+        }
+
+        function quickRenameComponent(id, newName) {
+            const item = courseComponents.find(c => c.id === id);
+            if (!item) return;
+            item.name = newName;
+            renderCourseComponents();
+        }
+
+        function updateComponent(id, field, value) {
+            const item = courseComponents.find(c => c.id === id);
+            if (!item) return;
+            if (field === 'weight') {
+                item.weight = value === '' ? '' : parseFloat(value);
+                updateTotalWeightDisplay();
+            } else if (field === 'score') {
+                item.score = value;
+            } else {
+                item.name = value;
+            }
+        }
+
+        function updateTotalWeightDisplay() {
+            const total = courseComponents.reduce((sum, c) => sum + (parseFloat(c.weight) || 0), 0);
+            const el = document.getElementById('total-weight-display');
+            const balanceBtn = document.getElementById('auto-balance-btn');
+            el.textContent = `${round1(total)}%`;
+            if (Math.abs(total - 100) < 0.01) {
+                el.className = 'font-extrabold text-slate-800';
+                balanceBtn?.classList.add('hidden');
+            } else {
+                el.className = 'font-extrabold text-rose-600';
+                balanceBtn?.classList.remove('hidden');
+            }
+        }
+
+        function autoBalanceRemainingWeight() {
+            const nonFinalItems = courseComponents.filter(c => !c.isFinal);
+            const finalItem = courseComponents.find(c => c.isFinal);
+            if (!finalItem || nonFinalItems.length === 0) return;
+            const finalWeight = Math.min(90, Math.max(10, parseFloat(finalItem.weight) || 50));
+            finalItem.weight = finalWeight;
+            const remaining = 100 - finalWeight;
+            const baseShare = Math.floor(remaining / nonFinalItems.length);
+            const remainder = Math.round(remaining - baseShare * nonFinalItems.length);
+            nonFinalItems.forEach((item, idx) => {
+                item.weight = baseShare + (idx < remainder ? 1 : 0);
+            });
+            renderCourseComponents();
+        }
+
+        function applyPreset(type, btnEl) {
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:border-tdtu-blue transition-all cursor-pointer';
+            });
+            if (btnEl) {
+                btnEl.className = 'preset-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-tdtu-blue text-white border border-tdtu-blue shadow-2xs transition-all cursor-pointer';
+            }
+
+            if (type === '20-30-50') {
+                courseComponents = [
+                    { id: Date.now() + 1, name: 'Quá trình', weight: 20, score: '', isFinal: false, type: 'process' },
+                    { id: Date.now() + 2, name: 'Giữa kỳ', weight: 30, score: '', isFinal: false, type: 'midterm' },
+                    { id: Date.now() + 3, name: 'Cuối kỳ', weight: 50, score: '', isFinal: true, type: 'final' }
+                ];
+            } else if (type === '40-60') {
+                courseComponents = [
+                    { id: Date.now() + 1, name: 'Giữa kỳ', weight: 40, score: '', isFinal: false, type: 'midterm' },
+                    { id: Date.now() + 2, name: 'Cuối kỳ', weight: 60, score: '', isFinal: true, type: 'final' }
+                ];
+            } else if (type === '50-50') {
+                courseComponents = [
+                    { id: Date.now() + 1, name: 'Quá trình', weight: 50, score: '', isFinal: false, type: 'process' },
+                    { id: Date.now() + 2, name: 'Cuối kỳ', weight: 50, score: '', isFinal: true, type: 'final' }
+                ];
+            } else if (type === '10-20-20-50') {
+                courseComponents = [
+                    { id: Date.now() + 1, name: 'QT 1', weight: 10, score: '', isFinal: false, type: 'process' },
+                    { id: Date.now() + 2, name: 'QT 2', weight: 20, score: '', isFinal: false, type: 'process' },
+                    { id: Date.now() + 3, name: 'Giữa kỳ', weight: 20, score: '', isFinal: false, type: 'midterm' },
+                    { id: Date.now() + 4, name: 'Cuối kỳ', weight: 50, score: '', isFinal: true, type: 'final' }
+                ];
+            }
+            hideCourseError();
+            document.getElementById('course-result-container').classList.add('hidden');
+            renderCourseComponents();
+        }
+
+        function addProcessComponentRow() {
+            const processCount = courseComponents.filter(c =>
+                !c.isFinal && (c.type === 'process' || c.name.toLowerCase().includes('quá trình') || c.name.toLowerCase().startsWith('qt'))
+            ).length;
+            if (processCount === 1) {
+                const singleQt = courseComponents.find(c => !c.isFinal && c.name.trim() === 'Quá trình');
+                if (singleQt) singleQt.name = 'QT 1';
+            }
+            const newQt = { id: Date.now() + Math.random(), name: `QT ${processCount + 1}`, weight: 10, score: '', isFinal: false, type: 'process' };
+            const midtermIdx = courseComponents.findIndex(c => !c.isFinal && (c.type === 'midterm' || c.name.toLowerCase().includes('giữa kỳ')));
+            const finalIdx = courseComponents.findIndex(c => c.isFinal);
+            if (midtermIdx !== -1) courseComponents.splice(midtermIdx, 0, newQt);
+            else if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newQt);
+            else courseComponents.push(newQt);
+            renderCourseComponents();
+        }
+
+        function addComponentRow() {
+            const newComp = { id: Date.now() + Math.random(), name: `Thành phần ${courseComponents.length}`, weight: 10, score: '', isFinal: false, type: 'custom' };
+            const finalIdx = courseComponents.findIndex(c => c.isFinal);
+            if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newComp);
+            else courseComponents.push(newComp);
+            renderCourseComponents();
+        }
+
+        function removeComponentRow(id) {
+            if (courseComponents.length <= 2) return;
+            courseComponents = courseComponents.filter(c => c.id !== id);
+            if (!courseComponents.some(c => c.isFinal)) courseComponents[courseComponents.length - 1].isFinal = true;
+            renderCourseComponents();
+        }
+
+        function resetCourseForm() {
+            courseComponents.forEach(c => c.score = '');
+            document.getElementById('min-final-score').value = '';
+            document.getElementById('target-grade').value = '5.0';
+            hideCourseError();
+            document.getElementById('course-result-container').classList.add('hidden');
+            renderCourseComponents();
+        }
+
+        function showCourseError(msg) {
+            const box = document.getElementById('course-error-box');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+        function hideCourseError() {
+            document.getElementById('course-error-box').classList.add('hidden');
+        }
+
+        function calculateCourseGrade() {
+            hideCourseError();
+            const resultContainer = document.getElementById('course-result-container');
+            const totalWeight = courseComponents.reduce((sum, c) => sum + (parseFloat(c.weight) || 0), 0);
+            if (Math.abs(totalWeight - 100) > 0.01) {
+                showCourseError(`Tổng trọng số hiện tại là ${round1(totalWeight)}%. Vui lòng điều chỉnh để tổng trọng số bằng đúng 100%.`);
+                resultContainer.classList.add('hidden');
+                return;
+            }
+
+            for (const c of courseComponents) {
+                const w = parseFloat(c.weight);
+                if (isNaN(w) || w < 0 || w > 100) {
+                    showCourseError(`Trọng số của "${c.name || 'thành phần'}" phải nằm trong khoảng 0% đến 100%.`);
+                    return;
+                }
+                if (c.score !== '' && c.score !== null) {
+                    const val = parseFloat(c.score);
+                    if (isNaN(val) || val < 0 || val > 10) {
+                        showCourseError(`Điểm của "${c.name || 'thành phần'}" phải nằm trong khoảng từ 0 đến 10.`);
+                        return;
+                    }
+                }
+            }
+
+            const minFinalInput = document.getElementById('min-final-score').value.trim();
+            const minFinalRule = minFinalInput !== '' ? parseFloat(minFinalInput) : 0;
+            const targetScore = parseFloat(document.getElementById('target-grade').value);
+            const targetSelect = document.getElementById('target-grade');
+            const targetText = targetSelect.options[targetSelect.selectedIndex].text;
+            const blankComponents = courseComponents.filter(c => c.score === '' || c.score === null);
+
+            if (blankComponents.length === 0) {
+                let rawTotal = 0, finalExamScore = null;
+                courseComponents.forEach(c => {
+                    const s = parseFloat(c.score);
+                    rawTotal += s * (parseFloat(c.weight) / 100);
+                    if (c.isFinal) finalExamScore = s;
+                });
+                const finalScore10 = round1(rawTotal);
+                const info = convertScoreToLetterAnd4(finalScore10);
+                const failedByMinFinal = minFinalInput !== '' && finalExamScore !== null && finalExamScore < minFinalRule;
+                const isActuallyPassed = info.passed && !failedByMinFinal;
+
+                document.getElementById('kpi-course-score').textContent = `${finalScore10.toFixed(1)} (${failedByMinFinal ? 'F' : info.letter})`;
+                document.getElementById('kpi-course-sub').textContent = isActuallyPassed ? 'Đạt học phần' : 'Chưa đạt học phần';
+
+                resultContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="bg-gradient-to-br from-tdtu-dark to-tdtu-blue rounded-2xl p-4 sm:p-5 text-center text-white">
+                                <div class="text-3xl sm:text-4xl font-black">${finalScore10.toFixed(1)}</div>
+                                <div class="text-xs text-blue-100 mt-1">Điểm học phần (hệ 10)</div>
+                            </div>
+                            <div class="bg-blue-50/70 border border-blue-200/70 rounded-2xl p-4 sm:p-5 text-center">
+                                <div class="text-3xl sm:text-4xl font-black text-tdtu-blue">${failedByMinFinal ? 'F' : info.letter}</div>
+                                <div class="text-xs text-slate-600 mt-1">Điểm chữ</div>
+                            </div>
+                            <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-4 sm:p-5 text-center">
+                                <div class="text-3xl sm:text-4xl font-black text-emerald-600">${failedByMinFinal ? '0.0' : info.gpa4.toFixed(1)}</div>
+                                <div class="text-xs text-slate-600 mt-1">Thang 4</div>
+                            </div>
+                            <div class="${isActuallyPassed ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50 border-rose-200'} border rounded-2xl p-4 sm:p-5 text-center flex flex-col items-center justify-center">
+                                <div class="text-lg font-extrabold ${isActuallyPassed ? 'text-emerald-700' : 'text-rose-700'}">
+                                    ${isActuallyPassed ? '✓ Qua môn' : '✕ Chưa đạt'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                resultContainer.classList.remove('hidden');
+                return;
+            }
+
+            if (blankComponents.length > 1) {
+                showCourseError('Vui lòng chỉ để trống 1 cột điểm (thường là Cuối kỳ) và nhập đầy đủ các cột điểm thành phần đã có.');
+                return;
+            }
+
+            const targetComp = blankComponents[0];
+            const targetWeight = parseFloat(targetComp.weight) / 100;
+            let accumulatedScore = 0;
+            courseComponents.forEach(c => {
+                if (c.id !== targetComp.id) accumulatedScore += parseFloat(c.score) * (parseFloat(c.weight) / 100);
+            });
+
+            const minUnroundedNeeded = (targetScore - 0.05 - accumulatedScore) / targetWeight;
+            let neededRoundedUp = Math.max(0, Math.ceil((minUnroundedNeeded - 1e-9) * 10) / 10);
+            while (neededRoundedUp <= 10.0 && round1(accumulatedScore + neededRoundedUp * targetWeight) < targetScore) {
+                neededRoundedUp = round1(neededRoundedUp + 0.1);
+            }
+            const effectiveNeeded = Math.max(neededRoundedUp, targetComp.isFinal ? minFinalRule : 0);
+            const isAchievable = effectiveNeeded <= 10.0 && round1(accumulatedScore + 10 * targetWeight) >= targetScore;
+            const maxPossibleScore = round1(accumulatedScore + 10 * targetWeight);
+
+            document.getElementById('kpi-course-score').textContent = isAchievable ? `Cần ${effectiveNeeded.toFixed(1)}` : 'Vượt 10.0';
+            document.getElementById('kpi-course-sub').textContent = `Mục tiêu: ${targetText}`;
+
+            const simulationRows = [4.0, 5.0, 6.0, 7.0, 8.0, 8.5, 9.0, 10.0].map(simFinal => {
+                const totalSim = round1(accumulatedScore + simFinal * targetWeight);
+                const simInfo = convertScoreToLetterAnd4(totalSim);
+                const passCheck = simInfo.passed && (!targetComp.isFinal || simFinal >= minFinalRule);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${simFinal.toFixed(1)}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-tdtu-blue">${totalSim.toFixed(1)}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold border ${passCheck ? simInfo.badgeClass : 'bg-rose-50 text-rose-700 border-rose-200'}">${passCheck ? simInfo.letter : 'F'}</span></td>
+                        <td class="py-2.5 px-3 text-xs ${passCheck ? 'text-emerald-600 font-semibold' : 'text-rose-500'}">${passCheck ? 'Đạt' : 'Chưa đạt'}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            resultContainer.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-blue-50/70 border-b border-slate-200 px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-tdtu-blue">Dự đoán điểm cần thi</span>
+                            <h4 class="text-base font-bold text-slate-900 mt-0.5">Mục tiêu: ${escapeHtml(targetText)}</h4>
+                        </div>
+                        <span class="text-xs font-semibold bg-white text-slate-700 border border-slate-200 px-3 py-1 rounded-full">
+                            Điểm tích lũy hiện có: <strong>${accumulatedScore.toFixed(2)}</strong> / 10
+                        </span>
+                    </div>
+                    <div class="p-5 sm:p-7">
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 text-center">
+                            <p class="text-xs sm:text-sm font-medium text-emerald-900">
+                                Bạn cần đạt tối thiểu ở cột <strong>${escapeHtml(targetComp.name)} (${targetComp.weight}%)</strong>:
+                            </p>
+                            <div class="my-2 text-4xl sm:text-5xl font-black text-emerald-600">
+                                ${isAchievable ? `${effectiveNeeded.toFixed(1)} <span class="text-lg font-bold">điểm</span>` : 'Vượt 10.0'}
+                            </div>
+                            <p class="text-xs text-slate-600">Điểm tổng kết tối đa nếu đạt 10.0: <strong>${maxPossibleScore.toFixed(1)}</strong></p>
+                        </div>
+                        <div class="mt-5 overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                                        <th class="py-2.5 px-3 font-bold">Nếu ${escapeHtml(targetComp.name)} đạt</th>
+                                        <th class="py-2.5 px-3 font-bold">Tổng kết (Hệ 10)</th>
+                                        <th class="py-2.5 px-3 font-bold">Điểm chữ</th>
+                                        <th class="py-2.5 px-3 font-bold">Trạng thái</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">${simulationRows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultContainer.classList.remove('hidden');
+        }
+
+        function renderSemesterCourses() {
+            const container = document.getElementById('semester-courses-list');
+            container.innerHTML = '';
+            semesterCourses.forEach((course) => {
+                const isIncluded = course.includeGpa !== false;
+                const row = document.createElement('div');
+                row.className = `${isIncluded ? 'bg-slate-50' : 'bg-slate-100 opacity-70'} border border-slate-200/80 rounded-xl p-3 sm:px-3.5 sm:py-2.5 grid grid-cols-12 gap-2.5 items-center`;
+                row.innerHTML = `
+                    <div class="col-span-12 sm:col-span-5">
+                        <input type="text" value="${escapeHtml(course.name)}" oninput="updateSemesterCourse(${course.id}, 'name', this.value)" placeholder="Tên môn học"
+                            class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <input type="number" min="1" max="15" step="1" value="${course.credits}" oninput="updateSemesterCourse(${course.id}, 'credits', this.value)" placeholder="TC"
+                            class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-extrabold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <input type="number" min="0" max="10" step="0.1" value="${course.score}" oninput="updateSemesterCourse(${course.id}, 'score', this.value)" placeholder="0 – 10"
+                            class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-center text-tdtu-blue focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
+                    </div>
+                    <div class="col-span-2 sm:col-span-2 flex justify-center">
+                        <input type="checkbox" ${isIncluded ? 'checked' : ''} onchange="toggleCourseIncludeGpa(${course.id}, this.checked)" class="w-4 h-4 rounded border-slate-300 text-tdtu-blue cursor-pointer">
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 flex justify-end sm:justify-center">
+                        <button type="button" onclick="removeSemesterCourseRow(${course.id})" class="w-7 h-7 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function updateSemesterCourse(id, field, value) {
+            const c = semesterCourses.find(item => item.id === id);
+            if (!c) return;
+            if (field === 'name') c.name = value;
+            else if (field === 'credits') c.credits = value === '' ? '' : parseFloat(value);
+            else if (field === 'score') c.score = value === '' ? '' : parseFloat(value);
+        }
+        function toggleCourseIncludeGpa(id, checked) {
+            const c = semesterCourses.find(item => item.id === id);
+            if (c) { c.includeGpa = checked; renderSemesterCourses(); }
+        }
+        function addSemesterCourseRow() {
+            semesterCourses.push({ id: Date.now() + Math.random(), name: '', credits: 3, score: '', includeGpa: true });
+            renderSemesterCourses();
+        }
+        function removeSemesterCourseRow(id) {
+            semesterCourses = semesterCourses.filter(c => c.id !== id);
+            renderSemesterCourses();
+        }
+        function resetSemesterCourses() {
+            semesterCourses = [{ id: Date.now() + 1, name: '', credits: 3, score: '', includeGpa: true }];
+            document.getElementById('semester-result-container').classList.add('hidden');
+            renderSemesterCourses();
+        }
+        function togglePasteBox() {
+            document.getElementById('transcript-paste-box').classList.toggle('hidden');
+        }
+        function fillSampleTranscript() {
+            document.getElementById('raw-transcript-input').value = `1\t501043\tLập trình Web và Ứng dụng\t3\t8.5\t8.0\t8.8\t8.6\tĐạt
+2\t502051\tCơ sở dữ liệu\t4\t7.5\t8.0\t7.5\t7.7\tĐạt
+3\t503044\tMạng máy tính\t3\t8.0\t7.0\t8.5\t8.0\tĐạt
+4\t306102\tPháp luật đại cương\t2\t9.0\t8.5\t8.0\t8.4\tĐạt`;
+        }
+
+        function parseStudentTranscript() {
+            const raw = document.getElementById('raw-transcript-input').value.trim();
+            const feedbackEl = document.getElementById('parse-feedback');
+            const excludeNonGpa = document.getElementById('exclude-non-gpa').checked;
+            if (!raw) return;
+
+            const nonGpaKeywords = ['giáo dục thể chất', 'giáo dục quốc phòng', 'quốc phòng', 'thể chất', 'kỹ năng', 'shcd'];
+            const parsedList = [];
+
+            raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach((line, index) => {
+                const cols = line.split(/\t+|\s{2,}/).map(c => c.trim()).filter(Boolean);
+                if (cols.length < 3) return;
+                const isNonGpa = nonGpaKeywords.some(kw => line.toLowerCase().includes(kw));
+                let subjectName = '';
+                const numericCols = [];
+                cols.forEach((col, cIdx) => {
+                    const normalized = col.replace(',', '.');
+                    if (/^\d+(\.\d+)?$/.test(normalized)) numericCols.push({ val: parseFloat(normalized), idx: cIdx });
+                    else if (col.length > 3 && col.length > subjectName.length) subjectName = col;
+                });
+                if (numericCols.length >= 2) {
+                    const nums = [...numericCols];
+                    if (nums[0].idx === 0 && Number.isInteger(nums[0].val) && nums.length >= 3) nums.shift();
+                    const cr = nums[0].val, sc = nums[nums.length - 1].val;
+                    if (cr >= 1 && cr <= 15 && sc >= 0 && sc <= 10) {
+                        parsedList.push({ id: Date.now() + index + Math.random(), name: subjectName || `Môn #${parsedList.length + 1}`, credits: Math.round(cr), score: round1(sc), includeGpa: !(excludeNonGpa && isNonGpa) });
+                    }
+                }
+            });
+
+            if (parsedList.length > 0) {
+                semesterCourses = parsedList;
+                renderSemesterCourses();
+                calculateSemesterGPA();
+                feedbackEl.textContent = `Đã trích xuất ${parsedList.length} học phần!`;
+                feedbackEl.className = 'mt-2.5 text-xs font-bold text-emerald-700';
+                feedbackEl.classList.remove('hidden');
+            }
+        }
+
+        function calculateSemesterGPA() {
+            const resultContainer = document.getElementById('semester-result-container');
+            let totalCredits = 0, passedCredits = 0, failedCredits = 0, weightedSum10 = 0, weightedSum4 = 0, validCount = 0;
+
+            semesterCourses.forEach(c => {
+                if (c.includeGpa === false) return;
+                const cr = parseFloat(c.credits), sc = parseFloat(c.score);
+                if (!isNaN(cr) && cr > 0 && !isNaN(sc) && sc >= 0 && sc <= 10) {
+                    const roundedScore = round1(sc);
+                    const info = convertScoreToLetterAnd4(roundedScore);
+                    totalCredits += cr;
+                    weightedSum10 += roundedScore * cr;
+                    weightedSum4 += info.gpa4 * cr;
+                    validCount++;
+                    if (info.passed) passedCredits += cr; else failedCredits += cr;
+                }
+            });
+
+            if (validCount === 0 || totalCredits === 0) return;
+
+            const gpa10 = round2(weightedSum10 / totalCredits);
+            const gpa4 = round2(weightedSum4 / totalCredits);
+            const rankInfo = getAcademicRank10(gpa10);
+
+            lastCalculatedSemester = { gpa: gpa10, credits: totalCredits };
+            publishSharedGPA(gpa10);
+
+            document.getElementById('kpi-sem-gpa').textContent = gpa10.toFixed(2);
+            document.getElementById('kpi-sem-credits').textContent = `${totalCredits} tín chỉ học kỳ`;
+            document.getElementById('kpi-sem-rank').textContent = `Xếp loại: ${rankInfo.label}`;
+
+            resultContainer.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-blue-50/70 border-b border-slate-200 px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-tdtu-blue">Kết quả học kỳ</span>
+                            <h4 class="text-base font-bold text-slate-900 mt-0.5">Điểm trung bình học kỳ (ĐTBHK)</h4>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold border ${rankInfo.bg} ${rankInfo.color}">Xếp loại: ${rankInfo.label}</span>
+                    </div>
+                    <div class="p-5 sm:p-7">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-center">
+                            <div class="bg-gradient-to-br from-tdtu-dark to-tdtu-blue rounded-2xl p-4 text-white">
+                                <div class="text-xs text-blue-100">ĐTBHK (Hệ 10)</div>
+                                <div class="text-2xl sm:text-3xl font-black mt-1">${gpa10.toFixed(2)}</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                <div class="text-xs text-slate-500">Quy đổi Hệ 4</div>
+                                <div class="text-2xl sm:text-3xl font-black text-slate-800 mt-1">${gpa4.toFixed(2)}</div>
+                            </div>
+                            <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200">
+                                <div class="text-xs text-slate-500">Tín chỉ đạt</div>
+                                <div class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">${passedCredits}<span class="text-sm font-semibold text-slate-400">/${totalCredits}</span></div>
+                            </div>
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                                <div class="text-xs text-slate-500">Tín chỉ không đạt</div>
+                                <div class="text-2xl sm:text-3xl font-black ${failedCredits > 0 ? 'text-rose-600' : 'text-slate-400'} mt-1">${failedCredits}</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex justify-end">
+                            <button type="button" onclick="transferToCumulativeTab()" class="text-xs font-bold text-tdtu-blue bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl cursor-pointer">
+                                Dùng kết quả này tính Điểm tích lũy →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resultContainer.classList.remove('hidden');
+        }
+
+        function transferToCumulativeTab() {
+            switchTab('cumulative');
+            syncFromSemesterTab();
+        }
+        function syncFromSemesterTab() {
+            calculateSemesterGPA();
+            document.getElementById('new-sem-gpa').value = lastCalculatedSemester.gpa.toFixed(2);
+            document.getElementById('new-sem-credits').value = lastCalculatedSemester.credits;
+        }
+
+        function calculateCumulativeGPA() {
+            const errBox = document.getElementById('cumulative-error-box');
+            const resBox = document.getElementById('cumulative-result-container');
+            errBox.classList.add('hidden');
+
+            const currGpa = parseFloat(document.getElementById('curr-cum-gpa').value);
+            const currCr = parseFloat(document.getElementById('curr-cum-credits').value);
+            const newGpa = parseFloat(document.getElementById('new-sem-gpa').value);
+            const newCr = parseFloat(document.getElementById('new-sem-credits').value);
+            const programTotalCr = parseFloat(document.getElementById('program-total-credits').value) || 149;
+
+            if (isNaN(currGpa) || isNaN(currCr) || isNaN(newGpa) || isNaN(newCr) || newCr <= 0) {
+                errBox.textContent = 'Vui lòng nhập đầy đủ ĐTBTL hiện tại, số tín chỉ và thông tin học kỳ mới.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            const totalCredits = currCr + newCr;
+            const newCumGpa = round2(((currGpa * currCr) + (newGpa * newCr)) / totalCredits);
+            const rankInfo = getAcademicRank10(newCumGpa);
+            publishSharedGPA(newCumGpa);
+
+            resBox.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                        <div class="bg-gradient-to-br from-tdtu-dark to-tdtu-blue rounded-2xl p-4 text-white">
+                            <div class="text-xs text-blue-100">ĐTBTL Mới (Hệ 10)</div>
+                            <div class="text-3xl font-black mt-1">${newCumGpa.toFixed(2)}</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <div class="text-xs text-slate-500">Tổng tín chỉ tích lũy</div>
+                            <div class="text-3xl font-black text-slate-800 mt-1">${totalCredits}<span class="text-sm font-normal text-slate-400">/${programTotalCr}</span></div>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                            <div class="text-xs text-slate-500">Xếp loại tốt nghiệp</div>
+                            <div class="text-xl font-black ${rankInfo.color} mt-2">${rankInfo.label}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            resBox.classList.remove('hidden');
+        }
+
+        function resetCumulativeForm() {
+            ['curr-cum-gpa', 'curr-cum-credits', 'new-sem-gpa', 'new-sem-credits'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('cumulative-error-box').classList.add('hidden');
+            document.getElementById('cumulative-result-container').classList.add('hidden');
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initStudentProfile();
+            renderCourseComponents();
+            renderSemesterCourses();
+        });
+    </script>
+</body>
+</html>
