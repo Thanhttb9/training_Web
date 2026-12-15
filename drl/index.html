@@ -89,13 +89,13 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <!-- Thanh điều hướng trên cùng (Đồng bộ kích thước & vị trí nút 3 gạch với lotrinh/index.html) -->
-    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-[1440px] mx-auto px-4 py-2.5">
+    <!-- Thanh điều hướng trên cùng (Đồng bộ kiểu header GPA & vị trí nút 3 gạch) -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-[1440px] mx-auto px-4 py-2.5 sm:px-6">
             <div class="flex items-center justify-between gap-2">
                 <!-- Cụm tiêu đề bên trái -->
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="bg-white text-white font-extrabold text-sm px-2.5 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1 shrink-0">
+                    <div class="bg-white font-extrabold text-sm px-2.5 py-1.5 rounded-xl shadow-sm tracking-tight flex items-center gap-1 shrink-0">
                         <span class="text-tdtu-red">TDTU</span>
                     </div>
                     <div class="min-w-0">
@@ -103,9 +103,9 @@
                             <h1 class="text-base sm:text-xl font-extrabold tracking-tight truncate">
                                 Điểm Rèn Luyện &amp; Học Bổng
                             </h1>
-                            <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2 py-0.5 rounded-full font-medium shrink-0">
+                            <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 text-slate-300 border border-slate-700 text-[11px] px-2.5 py-0.5 rounded-full font-medium shrink-0">
                                 <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>
-                                <span id="syncStatusText" class="max-w-[160px] truncate">Đã kết nối</span>
+                                <span id="syncStatusText" class="max-w-[180px] truncate">Đã kết nối</span>
                             </span>
                         </div>
                         <p class="text-[11px] text-slate-400 truncate">
@@ -114,8 +114,14 @@
                     </div>
                 </div>
 
-                <!-- Nút Menu 3 gạch nằm cố định đúng vị trí góc phải giống trang Lộ trình -->
-                <div class="flex items-center shrink-0">
+                <!-- Nút Hồ sơ & Menu 3 gạch bên phải -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openProfileModal()" title="Sửa thông tin sinh viên"
+                        class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">
+                        <span id="student-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <span>Hồ sơ</span>
+                    </button>
+
                     <button type="button" onclick="openMenuDrawer()" title="Mở menu chức năng"
                         class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white flex items-center justify-center transition cursor-pointer active:scale-95">
                         <i class="fa-solid fa-bars text-base"></i>
