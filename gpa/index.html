@@ -39,9 +39,7 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
                         tdtu: {
                             blue: '#004A99',
@@ -60,11 +58,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
-        }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -72,10 +66,7 @@
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
     </style>
     <script type="module" src="../auth-guard.js"></script>
@@ -84,9 +75,6 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
 
-    <!-- ===================================================================== -->
-    <!-- HEADER GỌN GÀNG                                                      -->
-    <!-- ===================================================================== -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
         <div class="max-w-5xl mx-auto px-4 py-2.5 sm:px-6 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -122,16 +110,12 @@
         </div>
     </header>
 
-    <!-- ===================================================================== -->
-    <!-- MENU DRAWER (CÓ ĐỦ LỘ TRÌNH, ĐRL & TÍNH ĐIỂM GPA)                   -->
-    <!-- ===================================================================== -->
     <div id="menuDrawerBackdrop" onclick="closeMenuDrawer()"
         class="fixed inset-0 bg-slate-950/65 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-200">
     </div>
 
     <aside id="menuDrawerPanel"
         class="fixed top-0 right-0 h-full w-[82%] max-w-[330px] bg-[#18191a] text-slate-100 z-50 shadow-2xl border-l border-slate-800 transform translate-x-full transition-transform duration-200 ease-out flex flex-col">
-
         <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-800">
             <span class="text-base font-extrabold tracking-tight text-white">Menu tiện ích</span>
             <button type="button" onclick="closeMenuDrawer()"
@@ -216,12 +200,7 @@
         </div>
     </aside>
 
-    <!-- ===================================================================== -->
-    <!-- MAIN WORKSPACE (GỌN, PHÂN KHU RÕ RÀNG)                                -->
-    <!-- ===================================================================== -->
     <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-grow space-y-5">
-
-        <!-- KHU 1: THANH CHẾ ĐỘ & CHỈ SỐ TÓM TẮT -->
         <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1 lg:w-[430px] shrink-0" role="tablist">
                 <button type="button" id="tab-btn-course" onclick="switchTab('course')" role="tab" aria-selected="true"
@@ -256,10 +235,8 @@
             </div>
         </div>
 
-        <!-- KHU 2A: TAB ĐIỂM MÔN HỌC -->
         <section id="panel-course" class="animate-fade-in">
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-                <!-- Tiêu đề phân khu -->
                 <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-sm sm:text-base font-extrabold text-tdtu-dark">1. Trọng số &amp; Điểm thành phần</h2>
@@ -277,7 +254,6 @@
                 </div>
 
                 <div class="p-4 sm:p-6 space-y-5">
-                    <!-- Preset trọng số -->
                     <div class="flex flex-wrap items-center gap-1.5" id="preset-container">
                         <button type="button" onclick="applyPreset('20-30-50', this)"
                             class="preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-tdtu-blue text-white cursor-pointer transition">
@@ -297,10 +273,8 @@
                         </button>
                     </div>
 
-                    <!-- Danh sách cột điểm -->
                     <div id="components-list" class="space-y-2.5"></div>
 
-                    <!-- Nút thêm cột -->
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="addProcessComponentRow()"
                             class="text-xs font-bold text-tdtu-blue hover:bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200/80 transition cursor-pointer">
@@ -312,7 +286,6 @@
                         </button>
                     </div>
 
-                    <!-- Phân khu 2: Mục tiêu & Điều kiện -->
                     <div class="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="target-grade" class="block text-xs font-bold text-slate-700 mb-1">
@@ -361,7 +334,6 @@
             <div id="course-result-container" class="hidden mt-4 animate-fade-in"></div>
         </section>
 
-        <!-- KHU 2B: TAB GPA HỌC KỲ -->
         <section id="panel-semester" class="hidden animate-fade-in">
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
@@ -430,7 +402,6 @@
             <div id="semester-result-container" class="hidden mt-4 animate-fade-in"></div>
         </section>
 
-        <!-- KHU 2C: TAB ĐIỂM TÍCH LŨY -->
         <section id="panel-cumulative" class="hidden animate-fade-in">
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="px-5 py-3.5 bg-slate-50/90 border-b border-slate-200/80">
@@ -502,7 +473,6 @@
             <div id="cumulative-result-container" class="hidden mt-4 animate-fade-in"></div>
         </section>
 
-        <!-- KHU 3: BẢNG QUY ĐỔI THANG ĐIỂM (THU GỌN MẶC ĐỊNH CHO GỌN TRANG) -->
         <section id="tdtu-scale-section" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
             <button type="button" onclick="toggleScaleTable()"
                 class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50/80 transition cursor-pointer">
@@ -543,7 +513,6 @@
         </section>
     </main>
 
-    <!-- MODAL SỬA HỒ SƠ -->
     <div id="profile-modal" onclick="if(event.target === this) closeProfileModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 animate-fade-in">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -582,7 +551,6 @@
         </div>
     </div>
 
-    <!-- MODAL QUY CHẾ -->
     <div id="scale-modal" onclick="if(event.target === this) closeScaleModal()" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 animate-fade-in">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -612,7 +580,10 @@
 
         function openMenuDrawer() {
             const drawerEmail = document.getElementById('drawerUserEmail');
-            if (drawerEmail) drawerEmail.textContent = getActiveUserEmail() || 'Chưa liên kết Email';
+            const syncText = document.getElementById('syncStatusText');
+            const email = getActiveUserEmail();
+            if (drawerEmail) drawerEmail.textContent = email || 'Chưa liên kết Email';
+            if (syncText && email) syncText.textContent = email;
             document.getElementById('menuDrawerBackdrop').classList.remove('opacity-0', 'pointer-events-none');
             document.getElementById('menuDrawerBackdrop').classList.add('opacity-100');
             document.getElementById('menuDrawerPanel').classList.remove('translate-x-full');
@@ -658,8 +629,7 @@
 
         function jumpToPasteTranscript() {
             switchTab('semester');
-            const pasteBox = document.getElementById('transcript-paste-box');
-            pasteBox.classList.remove('hidden');
+            document.getElementById('transcript-paste-box').classList.remove('hidden');
             document.getElementById('raw-transcript-input')?.focus();
         }
 
@@ -681,12 +651,12 @@
 
         function getAcademicRank10(gpa10) {
             const g = round2(gpa10);
-            if (g >= 9.0) return { label: 'Xuất sắc', color: 'text-emerald-600', bg: 'bg-emerald-50 border-emerald-200' };
-            if (g >= 8.0) return { label: 'Giỏi', color: 'text-tdtu-blue', bg: 'bg-blue-50 border-blue-200' };
-            if (g >= 7.0) return { label: 'Khá', color: 'text-sky-600', bg: 'bg-sky-50 border-sky-200' };
-            if (g >= 6.0) return { label: 'TB Khá', color: 'text-slate-700', bg: 'bg-slate-100 border-slate-200' };
-            if (g >= 5.0) return { label: 'Trung bình', color: 'text-slate-700', bg: 'bg-slate-100 border-slate-200' };
-            return { label: 'Yếu / Kém', color: 'text-rose-600', bg: 'bg-rose-50 border-rose-200' };
+            if (g >= 9.0) return { label: 'Xuất sắc', color: 'text-emerald-600' };
+            if (g >= 8.0) return { label: 'Giỏi', color: 'text-tdtu-blue' };
+            if (g >= 7.0) return { label: 'Khá', color: 'text-sky-600' };
+            if (g >= 6.0) return { label: 'TB Khá', color: 'text-slate-700' };
+            if (g >= 5.0) return { label: 'Trung bình', color: 'text-slate-700' };
+            return { label: 'Yếu / Kém', color: 'text-rose-600' };
         }
 
         function publishSharedGPA(gpaValue) {
@@ -724,7 +694,7 @@
         function closeProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); }
         function selectProfileColor(colorKey) {
             tempProfileColor = colorKey;
-            document.querySelectorAll('.color-choice').forEach(btn => {
+            document.querySelectorAll('#profile-modal .color-choice').forEach(btn => {
                 const active = btn.getAttribute('data-color') === colorKey;
                 btn.classList.toggle('ring-2', active);
                 btn.classList.toggle('ring-offset-2', active);
@@ -740,6 +710,7 @@
             };
             safeSetStorage('tdtu-student-profile', JSON.stringify(studentProfile));
             applyStudentProfileUI();
+            window.dispatchEvent(new CustomEvent('tdtu:profile-updated', { detail: studentProfile }));
             closeProfileModal();
         }
 
@@ -760,7 +731,6 @@
         function renderCourseComponents() {
             const container = document.getElementById('components-list');
             container.innerHTML = '';
-
             courseComponents.forEach((comp, index) => {
                 const isFinalRow = comp.isFinal || index === courseComponents.length - 1;
                 const rowBg = isFinalRow ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50/80 border-slate-200/80';
@@ -768,17 +738,14 @@
                 rowEl.className = `${rowBg} border rounded-xl px-3.5 py-2.5 grid grid-cols-12 gap-2.5 items-center`;
                 rowEl.innerHTML = `
                     <div class="col-span-12 sm:col-span-5">
-                        <label class="block sm:hidden text-[10px] font-semibold text-slate-400 mb-0.5">Thành phần</label>
                         <input type="text" value="${escapeHtml(comp.name)}" oninput="updateComponent(${comp.id}, 'name', this.value)"
                             class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
                     </div>
                     <div class="col-span-5 sm:col-span-2">
-                        <label class="block sm:hidden text-[10px] font-semibold text-slate-400 mb-0.5">Trọng số %</label>
                         <input type="number" min="0" max="100" step="1" value="${comp.weight}" oninput="updateComponent(${comp.id}, 'weight', this.value)"
                             class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-sm font-extrabold text-center text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
                     </div>
                     <div class="col-span-5 sm:col-span-4">
-                        <label class="block sm:hidden text-[10px] font-semibold text-slate-400 mb-0.5">${isFinalRow ? 'Điểm CK (bỏ trống nếu chưa thi)' : 'Điểm hệ 10'}</label>
                         <input type="number" min="0" max="10" step="0.1" value="${comp.score}" oninput="updateComponent(${comp.id}, 'score', this.value)"
                             placeholder="${isFinalRow ? 'Bỏ trống để dự đoán' : '0 – 10'}"
                             class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-tdtu-blue">
@@ -796,7 +763,6 @@
             });
             updateTotalWeightDisplay();
         }
-
         function updateComponent(id, field, value) {
             const item = courseComponents.find(c => c.id === id);
             if (!item) return;
@@ -804,7 +770,6 @@
             else if (field === 'score') item.score = value;
             else item.name = value;
         }
-
         function updateTotalWeightDisplay() {
             const total = courseComponents.reduce((sum, c) => sum + (parseFloat(c.weight) || 0), 0);
             const el = document.getElementById('total-weight-display');
@@ -818,7 +783,6 @@
                 balanceBtn?.classList.remove('hidden');
             }
         }
-
         function autoBalanceRemainingWeight() {
             const nonFinal = courseComponents.filter(c => !c.isFinal);
             const finalItem = courseComponents.find(c => c.isFinal);
@@ -831,13 +795,11 @@
             nonFinal.forEach((item, i) => { item.weight = base + (i < extra ? 1 : 0); });
             renderCourseComponents();
         }
-
         function applyPreset(type, btnEl) {
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 btn.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition';
             });
             if (btnEl) btnEl.className = 'preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-tdtu-blue text-white cursor-pointer transition';
-
             const map = {
                 '20-30-50': [
                     { id: Date.now() + 1, name: 'Quá trình', weight: 20, score: '', isFinal: false, type: 'process' },
@@ -864,20 +826,17 @@
             document.getElementById('course-result-container').classList.add('hidden');
             renderCourseComponents();
         }
-
         function addProcessComponentRow() {
             const count = courseComponents.filter(c => !c.isFinal && (c.type === 'process' || c.name.toLowerCase().startsWith('qt'))).length;
             const newQt = { id: Date.now() + Math.random(), name: `QT ${count + 1}`, weight: 10, score: '', isFinal: false, type: 'process' };
             const finalIdx = courseComponents.findIndex(c => c.isFinal);
-            if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newQt);
-            else courseComponents.push(newQt);
+            if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newQt); else courseComponents.push(newQt);
             renderCourseComponents();
         }
         function addComponentRow() {
             const newComp = { id: Date.now() + Math.random(), name: `Thành phần ${courseComponents.length}`, weight: 10, score: '', isFinal: false, type: 'custom' };
             const finalIdx = courseComponents.findIndex(c => c.isFinal);
-            if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newComp);
-            else courseComponents.push(newComp);
+            if (finalIdx !== -1) courseComponents.splice(finalIdx, 0, newComp); else courseComponents.push(newComp);
             renderCourseComponents();
         }
         function removeComponentRow(id) {
@@ -893,31 +852,20 @@
             document.getElementById('course-result-container').classList.add('hidden');
             renderCourseComponents();
         }
-        function showCourseError(msg) {
-            const box = document.getElementById('course-error-box');
-            box.textContent = msg;
-            box.classList.remove('hidden');
-        }
+        function showCourseError(msg) { const b = document.getElementById('course-error-box'); b.textContent = msg; b.classList.remove('hidden'); }
         function hideCourseError() { document.getElementById('course-error-box').classList.add('hidden'); }
 
         function calculateCourseGrade() {
             hideCourseError();
             const resultContainer = document.getElementById('course-result-container');
             const totalWeight = courseComponents.reduce((sum, c) => sum + (parseFloat(c.weight) || 0), 0);
-            if (Math.abs(totalWeight - 100) > 0.01) {
-                showCourseError(`Tổng trọng số hiện tại là ${round1(totalWeight)}%. Cần bằng 100%.`);
-                return;
-            }
+            if (Math.abs(totalWeight - 100) > 0.01) { showCourseError(`Tổng trọng số hiện tại là ${round1(totalWeight)}%. Cần bằng 100%.`); return; }
             for (const c of courseComponents) {
                 if (c.score !== '' && c.score !== null) {
                     const val = parseFloat(c.score);
-                    if (isNaN(val) || val < 0 || val > 10) {
-                        showCourseError(`Điểm "${c.name}" phải từ 0 đến 10.`);
-                        return;
-                    }
+                    if (isNaN(val) || val < 0 || val > 10) { showCourseError(`Điểm "${c.name}" phải từ 0 đến 10.`); return; }
                 }
             }
-
             const minFinalInput = document.getElementById('min-final-score').value.trim();
             const minFinalRule = minFinalInput !== '' ? parseFloat(minFinalInput) : 0;
             const targetScore = parseFloat(document.getElementById('target-grade').value);
@@ -936,63 +884,37 @@
                 const info = convertScoreToLetterAnd4(finalScore10);
                 const failedByMin = minFinalInput !== '' && finalExamScore !== null && finalExamScore < minFinalRule;
                 const passed = info.passed && !failedByMin;
-
                 document.getElementById('kpi-course-score').textContent = `${finalScore10.toFixed(1)} (${failedByMin ? 'F' : info.letter})`;
                 document.getElementById('kpi-course-sub').textContent = passed ? '(Đạt)' : '(Chưa đạt)';
-
                 resultContainer.innerHTML = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-                        <div class="bg-tdtu-dark text-white rounded-xl p-3.5">
-                            <div class="text-2xl font-black">${finalScore10.toFixed(1)}</div>
-                            <div class="text-[11px] text-blue-200">Điểm hệ 10</div>
-                        </div>
-                        <div class="bg-blue-50 rounded-xl p-3.5">
-                            <div class="text-2xl font-black text-tdtu-blue">${failedByMin ? 'F' : info.letter}</div>
-                            <div class="text-[11px] text-slate-600">Điểm chữ</div>
-                        </div>
-                        <div class="bg-emerald-50 rounded-xl p-3.5">
-                            <div class="text-2xl font-black text-emerald-600">${failedByMin ? '0.0' : info.gpa4.toFixed(1)}</div>
-                            <div class="text-[11px] text-slate-600">Thang 4</div>
-                        </div>
-                        <div class="${passed ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} rounded-xl p-3.5 flex items-center justify-center font-extrabold text-sm">
-                            ${passed ? '✓ Qua môn' : '✕ Chưa đạt'}
-                        </div>
-                    </div>
-                `;
+                        <div class="bg-tdtu-dark text-white rounded-xl p-3.5"><div class="text-2xl font-black">${finalScore10.toFixed(1)}</div><div class="text-[11px] text-blue-200">Điểm hệ 10</div></div>
+                        <div class="bg-blue-50 rounded-xl p-3.5"><div class="text-2xl font-black text-tdtu-blue">${failedByMin ? 'F' : info.letter}</div><div class="text-[11px] text-slate-600">Điểm chữ</div></div>
+                        <div class="bg-emerald-50 rounded-xl p-3.5"><div class="text-2xl font-black text-emerald-600">${failedByMin ? '0.0' : info.gpa4.toFixed(1)}</div><div class="text-[11px] text-slate-600">Thang 4</div></div>
+                        <div class="${passed ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'} rounded-xl p-3.5 flex items-center justify-center font-extrabold text-sm">${passed ? '✓ Qua môn' : '✕ Chưa đạt'}</div>
+                    </div>`;
                 resultContainer.classList.remove('hidden');
                 return;
             }
-
-            if (blankComponents.length > 1) {
-                showCourseError('Chỉ để trống 1 cột điểm (thường là Cuối kỳ).');
-                return;
-            }
-
+            if (blankComponents.length > 1) { showCourseError('Chỉ để trống 1 cột điểm (thường là Cuối kỳ).'); return; }
             const targetComp = blankComponents[0];
             const targetWeight = parseFloat(targetComp.weight) / 100;
             let acc = 0;
             courseComponents.forEach(c => { if (c.id !== targetComp.id) acc += parseFloat(c.score) * (parseFloat(c.weight) / 100); });
-
             let needed = Math.max(0, Math.ceil((((targetScore - 0.05 - acc) / targetWeight) - 1e-9) * 10) / 10);
             while (needed <= 10.0 && round1(acc + needed * targetWeight) < targetScore) needed = round1(needed + 0.1);
             const effectiveNeeded = Math.max(needed, targetComp.isFinal ? minFinalRule : 0);
             const achievable = effectiveNeeded <= 10.0 && round1(acc + 10 * targetWeight) >= targetScore;
-
             document.getElementById('kpi-course-score').textContent = achievable ? `Cần ${effectiveNeeded.toFixed(1)}` : 'Vượt 10.0';
             document.getElementById('kpi-course-sub').textContent = `(${targetText.split('–')[0].trim()})`;
-
             resultContainer.innerHTML = `
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div>
-                        <div class="text-xs font-bold text-tdtu-blue uppercase">Kết quả dự đoán • ${escapeHtml(targetText)}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">Điểm tích lũy hiện có: <strong>${acc.toFixed(2)}</strong> / 10</div>
-                    </div>
+                    <div><div class="text-xs font-bold text-tdtu-blue uppercase">Kết quả dự đoán • ${escapeHtml(targetText)}</div><div class="text-xs text-slate-500 mt-0.5">Điểm tích lũy hiện có: <strong>${acc.toFixed(2)}</strong> / 10</div></div>
                     <div class="text-center sm:text-right bg-emerald-50 border border-emerald-200 px-5 py-2.5 rounded-xl">
                         <div class="text-[11px] font-semibold text-emerald-900">Cần đạt ở ${escapeHtml(targetComp.name)} (${targetComp.weight}%)</div>
                         <div class="text-3xl font-black text-emerald-600">${achievable ? effectiveNeeded.toFixed(1) : 'Vượt 10.0'}</div>
                     </div>
-                </div>
-            `;
+                </div>`;
             resultContainer.classList.remove('hidden');
         }
 
@@ -1004,27 +926,11 @@
                 const row = document.createElement('div');
                 row.className = `${inc ? 'bg-slate-50/80' : 'bg-slate-100 opacity-65'} border border-slate-200/80 rounded-xl px-3 py-2 grid grid-cols-12 gap-2 items-center`;
                 row.innerHTML = `
-                    <div class="col-span-12 sm:col-span-5">
-                        <input type="text" value="${escapeHtml(c.name)}" oninput="updateSemesterCourse(${c.id}, 'name', this.value)" placeholder="Tên môn học"
-                            class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold">
-                    </div>
-                    <div class="col-span-4 sm:col-span-2">
-                        <input type="number" min="1" max="15" step="1" value="${c.credits}" oninput="updateSemesterCourse(${c.id}, 'credits', this.value)" placeholder="TC"
-                            class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm font-bold text-center">
-                    </div>
-                    <div class="col-span-4 sm:col-span-2">
-                        <input type="number" min="0" max="10" step="0.1" value="${c.score}" oninput="updateSemesterCourse(${c.id}, 'score', this.value)" placeholder="Điểm"
-                            class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm font-bold text-center text-tdtu-blue">
-                    </div>
-                    <div class="col-span-2 sm:col-span-2 flex justify-center">
-                        <input type="checkbox" ${inc ? 'checked' : ''} onchange="toggleCourseIncludeGpa(${c.id}, this.checked)" class="w-4 h-4 rounded cursor-pointer">
-                    </div>
-                    <div class="col-span-2 sm:col-span-1 flex justify-end sm:justify-center">
-                        <button type="button" onclick="removeSemesterCourseRow(${c.id})" class="text-rose-400 hover:text-rose-600 p-1 cursor-pointer">
-                            <i class="fa-solid fa-xmark text-xs"></i>
-                        </button>
-                    </div>
-                `;
+                    <div class="col-span-12 sm:col-span-5"><input type="text" value="${escapeHtml(c.name)}" oninput="updateSemesterCourse(${c.id}, 'name', this.value)" placeholder="Tên môn học" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold"></div>
+                    <div class="col-span-4 sm:col-span-2"><input type="number" min="1" max="15" step="1" value="${c.credits}" oninput="updateSemesterCourse(${c.id}, 'credits', this.value)" placeholder="TC" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm font-bold text-center"></div>
+                    <div class="col-span-4 sm:col-span-2"><input type="number" min="0" max="10" step="0.1" value="${c.score}" oninput="updateSemesterCourse(${c.id}, 'score', this.value)" placeholder="Điểm" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs sm:text-sm font-bold text-center text-tdtu-blue"></div>
+                    <div class="col-span-2 sm:col-span-2 flex justify-center"><input type="checkbox" ${inc ? 'checked' : ''} onchange="toggleCourseIncludeGpa(${c.id}, this.checked)" class="w-4 h-4 rounded cursor-pointer"></div>
+                    <div class="col-span-2 sm:col-span-1 flex justify-end sm:justify-center"><button type="button" onclick="removeSemesterCourseRow(${c.id})" class="text-rose-400 hover:text-rose-600 p-1 cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button></div>`;
                 container.appendChild(row);
             });
         }
@@ -1035,27 +941,12 @@
             else if (field === 'credits') c.credits = val === '' ? '' : parseFloat(val);
             else if (field === 'score') c.score = val === '' ? '' : parseFloat(val);
         }
-        function toggleCourseIncludeGpa(id, checked) {
-            const c = semesterCourses.find(item => item.id === id);
-            if (c) { c.includeGpa = checked; renderSemesterCourses(); }
-        }
-        function addSemesterCourseRow() {
-            semesterCourses.push({ id: Date.now() + Math.random(), name: '', credits: 3, score: '', includeGpa: true });
-            renderSemesterCourses();
-        }
-        function removeSemesterCourseRow(id) {
-            semesterCourses = semesterCourses.filter(c => c.id !== id);
-            renderSemesterCourses();
-        }
-        function resetSemesterCourses() {
-            semesterCourses = [{ id: Date.now() + 1, name: '', credits: 3, score: '', includeGpa: true }];
-            document.getElementById('semester-result-container').classList.add('hidden');
-            renderSemesterCourses();
-        }
+        function toggleCourseIncludeGpa(id, checked) { const c = semesterCourses.find(item => item.id === id); if (c) { c.includeGpa = checked; renderSemesterCourses(); } }
+        function addSemesterCourseRow() { semesterCourses.push({ id: Date.now() + Math.random(), name: '', credits: 3, score: '', includeGpa: true }); renderSemesterCourses(); }
+        function removeSemesterCourseRow(id) { semesterCourses = semesterCourses.filter(c => c.id !== id); renderSemesterCourses(); }
+        function resetSemesterCourses() { semesterCourses = [{ id: Date.now() + 1, name: '', credits: 3, score: '', includeGpa: true }]; document.getElementById('semester-result-container').classList.add('hidden'); renderSemesterCourses(); }
         function togglePasteBox() { document.getElementById('transcript-paste-box').classList.toggle('hidden'); }
-        function fillSampleTranscript() {
-            document.getElementById('raw-transcript-input').value = `1\t501043\tLập trình Web và Ứng dụng\t3\t8.5\t8.0\t8.8\t8.6\tĐạt\n2\t502051\tCơ sở dữ liệu\t4\t7.5\t8.0\t7.5\t7.7\tĐạt\n3\t503044\tMạng máy tính\t3\t8.0\t7.0\t8.5\t8.0\tĐạt`;
-        }
+        function fillSampleTranscript() { document.getElementById('raw-transcript-input').value = `1\t501043\tLập trình Web và Ứng dụng\t3\t8.5\t8.0\t8.8\t8.6\tĐạt\n2\t502051\tCơ sở dữ liệu\t4\t7.5\t8.0\t7.5\t7.7\tĐạt\n3\t503044\tMạng máy tính\t3\t8.0\t7.0\t8.5\t8.0\tĐạt`; }
         function parseStudentTranscript() {
             const raw = document.getElementById('raw-transcript-input').value.trim();
             const feedbackEl = document.getElementById('parse-feedback');
@@ -1084,9 +975,7 @@
                 }
             });
             if (list.length > 0) {
-                semesterCourses = list;
-                renderSemesterCourses();
-                calculateSemesterGPA();
+                semesterCourses = list; renderSemesterCourses(); calculateSemesterGPA();
                 feedbackEl.textContent = `Đã trích xuất ${list.length} môn!`;
                 feedbackEl.className = 'text-xs font-bold text-emerald-700';
                 feedbackEl.classList.remove('hidden');
@@ -1099,8 +988,7 @@
                 if (c.includeGpa === false) return;
                 const cr = parseFloat(c.credits), sc = parseFloat(c.score);
                 if (!isNaN(cr) && cr > 0 && !isNaN(sc) && sc >= 0 && sc <= 10) {
-                    const r = round1(sc);
-                    const info = convertScoreToLetterAnd4(r);
+                    const r = round1(sc); const info = convertScoreToLetterAnd4(r);
                     totalCr += cr; sum10 += r * cr; sum4 += info.gpa4 * cr; valid++;
                     if (info.passed) passedCr += cr;
                 }
@@ -1111,26 +999,14 @@
             const rank = getAcademicRank10(gpa10);
             lastCalculatedSemester = { gpa: gpa10, credits: totalCr };
             publishSharedGPA(gpa10);
-
             document.getElementById('kpi-sem-gpa').textContent = gpa10.toFixed(2);
             document.getElementById('kpi-sem-rank').textContent = `(${rank.label})`;
-
             resBox.innerHTML = `
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 grid grid-cols-3 gap-3 text-center">
-                    <div class="bg-tdtu-dark text-white rounded-xl p-3.5">
-                        <div class="text-2xl font-black">${gpa10.toFixed(2)}</div>
-                        <div class="text-[11px] text-blue-200">ĐTBHK (Hệ 10)</div>
-                    </div>
-                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                        <div class="text-2xl font-black text-slate-800">${gpa4.toFixed(2)}</div>
-                        <div class="text-[11px] text-slate-500">Quy đổi Hệ 4</div>
-                    </div>
-                    <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200">
-                        <div class="text-2xl font-black text-emerald-700">${passedCr}/${totalCr}</div>
-                        <div class="text-[11px] text-slate-600">TC đạt • ${rank.label}</div>
-                    </div>
-                </div>
-            `;
+                    <div class="bg-tdtu-dark text-white rounded-xl p-3.5"><div class="text-2xl font-black">${gpa10.toFixed(2)}</div><div class="text-[11px] text-blue-200">ĐTBHK (Hệ 10)</div></div>
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200"><div class="text-2xl font-black text-slate-800">${gpa4.toFixed(2)}</div><div class="text-[11px] text-slate-500">Quy đổi Hệ 4</div></div>
+                    <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200"><div class="text-2xl font-black text-emerald-700">${passedCr}/${totalCr}</div><div class="text-[11px] text-slate-600">TC đạt • ${rank.label}</div></div>
+                </div>`;
             resBox.classList.remove('hidden');
         }
         function syncFromSemesterTab() {
@@ -1148,31 +1024,18 @@
             const newCr = parseFloat(document.getElementById('new-sem-credits').value);
             const progCr = parseFloat(document.getElementById('program-total-credits').value) || 149;
             if (isNaN(currGpa) || isNaN(currCr) || isNaN(newGpa) || isNaN(newCr) || newCr <= 0) {
-                errBox.textContent = 'Vui lòng nhập đầy đủ thông tin tích lũy và học kỳ mới.';
-                errBox.classList.remove('hidden');
-                return;
+                errBox.textContent = 'Vui lòng nhập đầy đủ thông tin tích lũy và học kỳ mới.'; errBox.classList.remove('hidden'); return;
             }
             const totalCr = currCr + newCr;
             const cumGpa = round2(((currGpa * currCr) + (newGpa * newCr)) / totalCr);
             const rank = getAcademicRank10(cumGpa);
             publishSharedGPA(cumGpa);
-
             resBox.innerHTML = `
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 grid grid-cols-3 gap-3 text-center">
-                    <div class="bg-tdtu-dark text-white rounded-xl p-3.5">
-                        <div class="text-2xl font-black">${cumGpa.toFixed(2)}</div>
-                        <div class="text-[11px] text-blue-200">ĐTBTL Mới</div>
-                    </div>
-                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
-                        <div class="text-2xl font-black text-slate-800">${totalCr}/${progCr}</div>
-                        <div class="text-[11px] text-slate-500">Tín chỉ tích lũy</div>
-                    </div>
-                    <div class="bg-blue-50 rounded-xl p-3.5 border border-blue-200">
-                        <div class="text-lg font-black ${rank.color} mt-1">${rank.label}</div>
-                        <div class="text-[11px] text-slate-600">Xếp loại</div>
-                    </div>
-                </div>
-            `;
+                    <div class="bg-tdtu-dark text-white rounded-xl p-3.5"><div class="text-2xl font-black">${cumGpa.toFixed(2)}</div><div class="text-[11px] text-blue-200">ĐTBTL Mới</div></div>
+                    <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200"><div class="text-2xl font-black text-slate-800">${totalCr}/${progCr}</div><div class="text-[11px] text-slate-500">Tín chỉ tích lũy</div></div>
+                    <div class="bg-blue-50 rounded-xl p-3.5 border border-blue-200"><div class="text-lg font-black ${rank.color} mt-1">${rank.label}</div><div class="text-[11px] text-slate-600">Xếp loại</div></div>
+                </div>`;
             resBox.classList.remove('hidden');
         }
         function resetCumulativeForm() {
