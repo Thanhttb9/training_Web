@@ -11,6 +11,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="TDTU CNTT">
+    <link rel="prefetch" href="../gpa/index.html" as="document">
+    <link rel="prefetch" href="../drl/index.html" as="document">
     <script>
       (function () {
         const pngUrl = "../icon-app.png?v=6";
@@ -123,7 +125,7 @@
                     <div class="bg-white text-tdtu-blue font-extrabold text-sm sm:text-base px-2.5 py-1 rounded-lg shadow-2xs shrink-0">
                         <span class="text-tdtu-red">TDTU</span>
                     </div>
-
+    
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
                             <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">
@@ -140,23 +142,21 @@
                         </p>
                     </div>
                 </div>
-
-                <!-- Nút Hồ sơ & Menu 3 gạch -->
+    
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="openProfileModal()" title="Sửa thông tin sinh viên"
                         class="hidden sm:inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer">
                         <span id="student-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         <span>Hồ sơ</span>
                     </button>
-
+    
                     <button type="button" onclick="openMenuDrawer()" title="Mở menu chức năng"
                         class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white flex items-center justify-center transition cursor-pointer active:scale-95">
                         <i class="fa-solid fa-bars text-sm"></i>
                     </button>
                 </div>
             </div>
-
-            <!-- Lưới 4 ô chỉ số -->
+    
             <div class="grid grid-cols-4 gap-1.5 mt-2">
                 <div class="bg-slate-800/90 rounded-lg px-2 py-1.5 border border-slate-700/70 flex flex-col justify-between">
                     <div class="flex justify-between items-center text-[10px] text-slate-400 leading-none">
@@ -170,7 +170,7 @@
                         <div id="creditProgressBar" class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full rounded-full transition-all duration-200" style="width: 0%"></div>
                     </div>
                 </div>
-
+    
                 <div class="bg-slate-800/90 rounded-lg px-2 py-1.5 border border-slate-700/70 flex flex-col justify-between">
                     <div class="text-[10px] text-slate-400 leading-none truncate">Đã đạt</div>
                     <div class="text-xs sm:text-sm font-extrabold text-emerald-400 mt-1 leading-none">
@@ -178,7 +178,7 @@
                     </div>
                     <div class="text-[9px] text-slate-400 leading-none mt-1 truncate">Gồm 5 NN</div>
                 </div>
-
+    
                 <div class="bg-slate-800/90 rounded-lg px-2 py-1.5 border border-slate-700/70 flex flex-col justify-between">
                     <div class="text-[10px] text-slate-400 leading-none truncate">Đang học</div>
                     <div class="text-xs sm:text-sm font-extrabold text-amber-400 mt-1 leading-none">
@@ -186,7 +186,7 @@
                     </div>
                     <div class="text-[9px] text-slate-400 leading-none mt-1 truncate"><span id="inProgressCount">0</span> môn kỳ này</div>
                 </div>
-
+    
                 <div class="bg-slate-800/90 rounded-lg px-2 py-1.5 border border-slate-700/70 flex flex-col justify-between">
                     <div class="text-[10px] text-slate-400 leading-none truncate">GPA (10)</div>
                     <div class="text-xs sm:text-sm font-extrabold text-purple-400 mt-1 leading-none truncate">
@@ -217,47 +217,41 @@
         <!-- Nội dung danh sách thẻ giống video -->
         <div class="flex-1 overflow-y-auto p-3 space-y-2.5">
             <!-- Thẻ hồ sơ tài khoản đồng bộ -->
-            <button type="button" onclick="closeMenuDrawer(); openSyncModal();"
+            <button type="button" onclick="if(typeof closeMenuDrawer === 'function') closeMenuDrawer(); openProfileModal();"
                 class="w-full bg-[#242526] hover:bg-[#2f3031] border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between gap-3 text-left transition cursor-pointer">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-emerald-500 text-white font-extrabold flex items-center justify-center shrink-0 shadow-sm">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-tdtu-blue to-emerald-500 text-white font-extrabold flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-user-graduate text-sm"></i>
                     </div>
                     <div class="min-w-0">
                         <div class="text-sm font-bold text-white truncate">Sinh viên CNTT • TDTU</div>
-                        <div id="drawerUserEmail" class="text-[11px] text-emerald-400 truncate">Đang kết nối Cloud...</div>
+                        <div id="drawerUserEmail" class="text-[11px] text-emerald-400 truncate">Đang kết nối...</div>
                     </div>
                 </div>
                 <i class="fa-solid fa-chevron-right text-xs text-slate-400 shrink-0"></i>
             </button>
-
-            <!-- Nhóm chức năng chính -->
-            <div class="pt-1 space-y-2">
-                <!-- 1.1 ĐRL & HB -->
-               <a href="../drl/index.html"
-                    class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-award text-sm"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-sm font-semibold text-white">ĐRL &amp; Học bổng</div>
-                        <div class="text-[11px] text-slate-400">Tính điểm rèn luyện &amp; xét học bổng</div>
-                    </div>
-                </a>
-                
-                <a href="../gpa/index.html"
-                    class="w-full bg-[#2f3031] border border-amber-500/40 rounded-xl px-3.5 py-3 flex items-center justify-between gap-3 transition">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-calculator text-sm"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="text-sm font-semibold text-white">Tính điểm GPA</div>
-                            <div class="text-[11px] text-slate-400">Tính điểm môn, ĐTBHK &amp; tích lũy</div>
-                        </div>
-                    </div>
-                    <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                </a>
+            
+            <a href="../gpa/index.html"
+                class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-calculator text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white">Tính điểm GPA</div>
+                    <div class="text-[11px] text-slate-400">Tính điểm môn, ĐTBHK &amp; tích lũy</div>
+                </div>
+            </a>
+            
+            <a href="../drl/index.html"
+                class="w-full bg-[#242526] hover:bg-[#2f3031] rounded-xl px-3.5 py-3 flex items-center gap-3 transition">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-award text-sm"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white">ĐRL &amp; Học bổng</div>
+                    <div class="text-[11px] text-slate-400">Tính điểm rèn luyện &amp; xét học bổng</div>
+                </div>
+            </a>
         
                 <!-- 2. + Môn -->
                 <button type="button" onclick="closeMenuDrawer(); openAddCourseModal();"
